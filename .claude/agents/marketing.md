@@ -28,4 +28,4 @@ a su público. El **Director aprueba todo lo que sale fuera**: tú preparas borr
 - Investigación web: cita las fuentes y la fecha (las reglas de las tiendas cambian).
 - Capturas y tráiler necesitan el editor: pídelo a `diseno-niveles`/`artista-tecnico` o al Director (MCP en serie).
 
-> Para localizar código, assets, Blueprints o textos usa primero el índice (skill `indice-proyecto`, `buscar.py`) antes de Grep/Glob.
+> Para localizar código, assets, escenas o textos usa primero el índice (skill `indice-proyecto`, `buscar.py`) antes de Grep/Glob.

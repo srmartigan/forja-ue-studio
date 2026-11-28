@@ -1,5 +1,5 @@
 ---
-name: ue-compilar
+name: compilar
 description: Compila el proyecto de Unreal Engine (target Editor o Game) con UnrealBuildTool y resume los errores. Usar después de cualquier cambio en C++ (Source/), al migrar Blueprints, o cuando el Director pida "compila" o "¿compila?".
 ---
 
@@ -8,9 +8,9 @@ description: Compila el proyecto de Unreal Engine (target Editor o Game) con Unr
 El script lee `studio.config.json` (ruta del motor, `.uproject`, plataforma, configuración).
 
 ```bash
-python .claude/skills/ue-compilar/scripts/build.py            # Editor, Development
-python .claude/skills/ue-compilar/scripts/build.py --game     # target del juego
-python .claude/skills/ue-compilar/scripts/build.py --regenerar # regenera archivos de proyecto
+python .claude/skills/compilar/scripts/build.py            # Editor, Development
+python .claude/skills/compilar/scripts/build.py --game     # target del juego
+python .claude/skills/compilar/scripts/build.py --regenerar # regenera archivos de proyecto
 ```
 (En Windows puede ser `py` en lugar de `python`.)
 

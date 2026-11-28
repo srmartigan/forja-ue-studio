@@ -1,21 +1,19 @@
 {
   "proyecto": {
     "nombre": "MiJuego",
-    "uproject": "MiJuego.uproject",
-    "modulo_principal": "MiJuego",
-    "version_motor": "5.9",
+    "version_motor": "",
     "plataformas": ["Win64"]
   },
   "motor": {
-    "ruta": "C:/Program Files/Epic Games/UE_5.9",
-    "plataforma_build": "Win64",
-    "configuracion_build": "Development"
+    "id": "",
+    "nombre": "",
+    "ruta": ""
   },
   "idiomas": {
     "origen": "en",
     "objetivo": ["es"],
     "idioma_del_director": "es",
-    "ruta_localizacion": "Content/Localization/Game"
+    "ruta_localizacion": ""
   },
   "rendimiento": {
     "fps_objetivo": 60,
@@ -32,22 +30,17 @@
   "hooks": {
     "bloquear_binarios": true,
     "bash_seguro": true,
-    "lint_cpp": true,
+    "lint_codigo": true,
     "validar_po": true,
     "contexto_al_iniciar": true,
     "indexar_en_segundo_plano": true,
     "tablero_auto": true
   },
   "extensiones_binarias": [
-    ".uasset", ".umap", ".ubulk", ".uexp", ".upk", ".utoc", ".ucas", ".pak",
-    ".fbx", ".png", ".jpg", ".jpeg", ".tga", ".exr", ".hdr", ".psd",
-    ".wav", ".mp3", ".ogg", ".bank", ".mp4", ".dll", ".exe", ".pdb", ".locres"
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".tga", ".exr", ".hdr", ".psd", ".tif", ".tiff",
+    ".fbx", ".obj", ".blend", ".glb", ".wav", ".mp3", ".ogg", ".flac", ".bank", ".mp4", ".mov",
+    ".ttf", ".otf", ".dll", ".exe", ".pdb", ".so", ".dylib", ".zip", ".7z"
   ],
-  "rutas_protegidas": [
-    "Binaries/", "Intermediate/", "Saved/", "DerivedDataCache/",
-    "Plugins/*/Binaries/", "Plugins/*/Intermediate/", ".git/"
-  ],
-  "rutas_con_aviso": [
-    "Config/DefaultEngine.ini", "Config/DefaultGame.ini", "*.uproject", "Source/*/*.Build.cs"
-  ]
+  "rutas_protegidas": [".git/", ".claude/tablero-runtime/", ".claude/indice/"],
+  "rutas_con_aviso": []
 }

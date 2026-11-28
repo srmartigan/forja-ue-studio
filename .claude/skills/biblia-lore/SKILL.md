@@ -17,8 +17,8 @@ description: Mantener y auditar la biblia de lore del juego (canon, personajes, 
 Cada hecho de la biblia lleva estado: **[CANON]** (aprobado por el Director) o **[PROPUESTA]**.
 
 ## Auditoría de coherencia (paso a paso)
-1. Si la biblia está vacía, **reconstruirla** primero desde las fuentes (textos `.po`, String Tables,
-   `LOCTEXT`, GDD, notas del Director) marcando todo como [PROPUESTA] y pedir al Director que confirme.
+1. Si la biblia está vacía, **reconstruirla** primero desde las fuentes (textos del juego —dónde están: skill
+   `motor`—, textos en el código, GDD, notas del Director) marcando todo como [PROPUESTA] y pedir al Director que confirme.
 2. Extraer de cada fuente los **hechos** (quién, qué, cuándo, dónde) con referencia al origen.
 3. Cruzar hechos contra la biblia y entre sí. Tipos de problema:
    - **Contradicción** — dos fuentes dicen cosas incompatibles.

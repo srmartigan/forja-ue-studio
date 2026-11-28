@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Instala o actualiza la plantilla del estudio en un proyecto de Unreal (nuevo o ya empezado).
+"""Instala o actualiza Forja en un proyecto de videojuego (nuevo o ya empezado).
 
-Nunca borra nada del proyecto destino. Si un archivo ya existe y es del usuario, se respeta o se
-fusiona; lo que no se puede fusionar se deja al lado con sufijo '.plantilla'.
+Detecta el motor (Unreal, Unity, Godot o web) y activa su perfil; o lo eliges con --motor.
+Nunca borra nada del usuario. Si un archivo ya existe y es suyo, se respeta o se fusiona; lo que no
+se puede fusionar se deja al lado con sufijo '.plantilla'.
 
 Uso:
-  python scripts/instalar.py <ruta_proyecto>                 # instalación inicial
-  python scripts/instalar.py <ruta_proyecto> --actualizar    # refresca agentes, skills y hooks
-  python scripts/instalar.py <ruta_proyecto> --python py     # comando de Python para los hooks (Windows)
-  python scripts/instalar.py <ruta_proyecto> --dry-run       # solo muestra lo que haría
+  python scripts/instalar.py <ruta_proyecto>                    # instalación inicial (detecta el motor)
+  python scripts/instalar.py <ruta_proyecto> --motor unity      # elegir el motor (proyecto nuevo)
+  python scripts/instalar.py <ruta_proyecto> --actualizar       # refresca agentes, skills, hooks y perfiles
+  python scripts/instalar.py <ruta_proyecto> --python py        # comando de Python para los hooks (Windows)
+  python scripts/instalar.py <ruta_proyecto> --dry-run          # solo muestra lo que haría
 """
 import argparse
+import importlib.util
 import json
 import re
 import shutil
@@ -21,7 +24,7 @@ PLANTILLA = Path(__file__).resolve().parents[1]
 IGNORAR = {"__pycache__", ".git", ".DS_Store"}
 
 # Carpetas que son "de la plantilla" y se actualizan con --actualizar
-GESTIONADAS = [".claude/agents", ".claude/skills", ".claude/hooks", "herramientas"]
+GESTIONADAS = [".claude/agents", ".claude/skills", ".claude/hooks", ".claude/motores", "herramientas"]
 
 # Agentes de versiones anteriores de la plantilla: se retiran al usar --actualizar.
 OBSOLETOS = [
@@ -30,6 +33,17 @@ OBSOLETOS = [
     ".claude/agents/qa-bugs.md", ".claude/agents/revisor-codigo.md",
     ".claude/agents/narrativa-lore.md", ".claude/agents/iluminacion.md",
 ]
+# Skills de versiones anteriores (antes solo había Unreal): se retiran al usar --actualizar.
+SKILLS_OBSOLETAS = ["ue-compilar", "estandares-cpp-ue", "uso-mcp-unreal"]
+
+
+def modulo_motores():
+    """.claude/motores/motor.py de la plantilla (detección y activación de perfiles de motor)."""
+    ruta = PLANTILLA / ".claude" / "motores" / "motor.py"
+    spec = importlib.util.spec_from_file_location("forja_motor", ruta)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 acciones = []
 
@@ -109,24 +123,6 @@ def fusionar_settings(dst: Path, src: Path, python_cmd: str, dry: bool, destino:
             dst.write_text(json.dumps(actual, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def fusionar_mcp(dst: Path, src: Path, dry: bool):
-    nuevo = json.loads(src.read_text(encoding="utf-8"))
-    if not dst.exists():
-        log("CREA", ".mcp.json")
-        if not dry:
-            dst.write_text(json.dumps(nuevo, indent=2) + "\n", encoding="utf-8")
-        return
-    actual = json.loads(dst.read_text(encoding="utf-8"))
-    servidores = actual.setdefault("mcpServers", {})
-    if servidores:
-        log("RESPETA", ".mcp.json", f"ya tiene servidores: {', '.join(servidores)}")
-        return
-    servidores.update(nuevo["mcpServers"])
-    log("FUSIONA", ".mcp.json", "añadido unreal-mcp")
-    if not dry:
-        dst.write_text(json.dumps(actual, indent=2) + "\n", encoding="utf-8")
-
-
 def anexar_lineas(dst: Path, src: Path, dry: bool, destino: Path):
     nuevas = src.read_text(encoding="utf-8").splitlines()
     if not dst.exists():
@@ -144,23 +140,10 @@ def anexar_lineas(dst: Path, src: Path, dry: bool, destino: Path):
 
 
 def detectar(destino: Path) -> dict:
+    """Config inicial: la de la plantilla con el nombre del proyecto y los idiomas que se vean.
+    Lo propio del motor (versión, rutas, protección) lo añade después la activación del perfil."""
     cfg = json.loads((PLANTILLA / "studio.config.json").read_text(encoding="utf-8"))
-    uprojects = list(destino.glob("*.uproject"))
-    if uprojects:
-        up = uprojects[0]
-        cfg["proyecto"]["uproject"] = up.name
-        cfg["proyecto"]["nombre"] = up.stem
-        try:
-            datos = json.loads(up.read_text(encoding="utf-8-sig"))
-            ver = datos.get("EngineAssociation", "")
-            if re.match(r"^\d+\.\d+", ver):
-                cfg["proyecto"]["version_motor"] = ver
-                cfg["motor"]["ruta"] = f"C:/Program Files/Epic Games/UE_{ver}"
-            mods = [m["Name"] for m in datos.get("Modules", []) if "Name" in m]
-            if mods:
-                cfg["proyecto"]["modulo_principal"] = mods[0]
-        except Exception:
-            pass
+    cfg["proyecto"]["nombre"] = destino.name
     loc = destino / "Content" / "Localization" / "Game"
     if loc.is_dir():
         idiomas = sorted(p.name for p in loc.iterdir() if p.is_dir())
@@ -176,6 +159,8 @@ def main():
     ap.add_argument("destino")
     ap.add_argument("--actualizar", action="store_true", help="Sobrescribe agentes, skills y hooks con la versión de la plantilla")
     ap.add_argument("--python", default="python", help="Comando de Python para los hooks (python, py, python3)")
+    ap.add_argument("--motor", default="auto",
+                    help="Motor del proyecto: auto (detectar), unreal, unity, godot, web o ninguno")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -184,10 +169,9 @@ def main():
         sys.exit(f"No existe la carpeta {destino}")
     if destino == PLANTILLA:
         sys.exit("El destino es la propia plantilla.")
-    if not list(destino.glob("*.uproject")):
-        print("⚠ No hay .uproject en el destino. Se instala igualmente (proyecto nuevo o no-Unreal).")
-
     dry = a.dry_run
+    motores = modulo_motores()
+    deteccion = motores.detectar(destino)
 
     # 1. Agentes, skills, hooks
     for carpeta in GESTIONADAS:
@@ -201,10 +185,15 @@ def main():
                 log("ELIMINA", rel, "agente obsoleto")
                 if not dry:
                     viejo.unlink()
+        for nombre in SKILLS_OBSOLETAS:
+            vieja = destino / ".claude" / "skills" / nombre
+            if vieja.is_dir():
+                log("ELIMINA", f".claude/skills/{nombre}", "skill de una versión anterior")
+                if not dry:
+                    shutil.rmtree(vieja)
 
     # 2. settings.json y .mcp.json (fusión)
     fusionar_settings(destino / ".claude" / "settings.json", PLANTILLA / ".claude" / "settings.json", a.python, dry, destino)
-    fusionar_mcp(destino / ".mcp.json", PLANTILLA / ".mcp.json", dry)
 
     # 3. studio.config.json
     cfg_dst = destino / "studio.config.json"
@@ -218,7 +207,7 @@ def main():
             if not dry:
                 cfg_dst.write_text(json.dumps(actual, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     else:
-        log("CREA", "studio.config.json", "con datos detectados del .uproject")
+        log("CREA", "studio.config.json")
         if not dry:
             cfg_dst.write_text(json.dumps(detectar(destino), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -246,6 +235,36 @@ def main():
         anexar_lineas(destino / ".gitignore", PLANTILLA / ".gitignore", dry, destino)
         anexar_lineas(destino / ".gitattributes", PLANTILLA / ".gitattributes", dry, destino)
 
+    # 7. Motor: detectar o usar el elegido, y activar su perfil
+    id_motor, datos_motor = None, None
+    actual_id = ""
+    if cfg_dst.exists():
+        try:
+            actual_id = (json.loads(cfg_dst.read_text(encoding="utf-8")).get("motor") or {}).get("id", "")
+        except Exception:
+            pass
+    if a.motor == "auto":
+        if deteccion and deteccion["disponible"]:
+            id_motor, datos_motor = deteccion["id"], deteccion["datos"]
+        elif deteccion:
+            log("AVISO", "motor", f"se ha detectado {deteccion['nombre']}, pero aún no tiene perfil: "
+                                  "solo se instalan las partes comunes")
+        elif actual_id:
+            id_motor = actual_id
+    elif a.motor != "ninguno":
+        id_motor = a.motor
+        if deteccion and deteccion["id"] == id_motor:
+            datos_motor = deteccion["datos"]
+    if id_motor:
+        if id_motor not in motores.perfiles():
+            sys.exit(f"No hay perfil para «{id_motor}». Disponibles: {', '.join(motores.perfiles())}")
+        if dry and not cfg_dst.exists():
+            log("ACTIVA", f"motor {id_motor}", "simulación: se copiarían sus skills y su configuración")
+        else:
+            for h in motores.activar(destino, id_motor, datos_motor, dry):
+                tipo, _, resto = h.partition(" ")
+                log(tipo, resto.strip())
+
     # Resumen
     print(f"\n{'[SIMULACIÓN] ' if dry else ''}Plantilla → {destino}\n")
     if not acciones:
@@ -253,10 +272,12 @@ def main():
     for tipo, ruta, det in acciones:
         print(f"  {tipo:<10} {ruta}" + (f"  ({det})" if det else ""))
     if not dry and not a.actualizar:
+        nombre = motores.NOMBRES.get(id_motor, "") if id_motor else ""
         print("\nSiguientes pasos:\n"
-              "  1. Abre el editor de Unreal con el plugin Unreal MCP activo.\n"
-              "  2. En la carpeta del proyecto ejecuta:  claude\n"
-              "  3. Escribe:  /adaptar-plantilla")
+              + (f"  1. Motor: {nombre}. Abre su editor (con su servidor MCP si lo usas).\n" if id_motor else
+                 "  1. Sin motor configurado: /adaptar-plantilla te dejará elegirlo.\n")
+              + "  2. En la carpeta del proyecto ejecuta:  claude\n"
+                "  3. Escribe:  /adaptar-plantilla")
 
 
 if __name__ == "__main__":

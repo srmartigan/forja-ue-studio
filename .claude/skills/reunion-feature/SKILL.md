@@ -23,8 +23,8 @@ equipo propone. Datos del tablero: skill `tablero-tickets`.
   > 2. Preguntas o decisiones que necesitas del Director.
   > 3. Riesgos y dependencias con otras áreas.
   > 4. Tickets propuestos: título · descripción · criterio de hecho comprobable · prioridad · tamaño (S/M/L) · depende de.
-  > Esto es solo una propuesta: no edites archivos ni uses el MCP de Unreal.
-- En la reunión **nadie usa el MCP de Unreal ni modifica archivos**, así que pueden ir en paralelo.
+  > Esto es solo una propuesta: no edites archivos ni uses el editor (MCP).
+- En la reunión **nadie usa el editor (MCP) ni modifica archivos**, así que pueden ir en paralelo.
 
 ## 3. Consolidar
 Junta las respuestas en una propuesta para el Director:

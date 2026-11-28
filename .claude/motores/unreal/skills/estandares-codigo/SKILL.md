@@ -1,5 +1,5 @@
 ---
-name: estandares-cpp-ue
+name: estandares-codigo
 description: Estándar de código C++ para Unreal Engine 5 del estudio (nombres, punteros, UPROPERTY, includes, Tick, localización, rendimiento). Consultar SIEMPRE antes de escribir o revisar C++ en Source/.
 ---
 

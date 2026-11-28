@@ -1,6 +1,6 @@
 ---
 name: reportar-bug
-description: Plantilla y proceso para registrar, clasificar, investigar y verificar bugs de un juego en Unreal (logs, crashes, pasos de reproducción). Usar cuando el Director describa un fallo, pegue un log o pida arreglar un bug.
+description: Plantilla y proceso para registrar, clasificar, investigar y verificar bugs de un juego (logs, crashes, pasos de reproducción). Usar cuando el Director describa un fallo, pegue un log o pida arreglar un bug.
 ---
 
 # Reportar y gestionar bugs
@@ -17,7 +17,7 @@ description: Plantilla y proceso para registrar, clasificar, investigar y verifi
 - **Esperado:**
 - **Obtenido:**
 - **Log / captura:**
-- **Causa probable:**  (archivo, Blueprint o sistema)
+- **Causa probable:**  (archivo, script, asset o sistema)
 - **Asignado a:**  (agente)
 - **Estado:** nuevo | confirmado | en curso | arreglado | verificado | no se arregla
 ```
@@ -31,10 +31,11 @@ description: Plantilla y proceso para registrar, clasificar, investigar y verifi
 | **S4** | Cosmético | z-fighting, sombra rara |
 
 ## Investigar
-- Log del editor/juego: `Saved/Logs/<Proyecto>.log` → buscar `Error`, `Warning`, `Ensure`, `Fatal`, `Accessed None`.
-- Crash: `Saved/Crashes/<carpeta>/` → `CrashContext.runtime-xml` y el `.log`; la pila indica la función.
-- `Accessed None trying to read property X` → Blueprint usando una referencia nula (falta `IsValid`).
-- Errores que dependen del orden de carga → `BeginPlay` vs constructor, referencias aún no inicializadas.
+- **Dónde están los logs y crashes** de este motor y los errores típicos: skill `motor` (sección *Logs y errores*).
+  Se pueden leer aunque estén en carpetas protegidas.
+- Buscar primero errores y excepciones con su pila: la pila indica el archivo y la función.
+- Referencias nulas → objeto destruido o aún no inicializado (orden de carga, eventos de inicio).
+- Errores que dependen del orden de carga → inicialización vs primer frame, referencias aún no listas.
 
 ## Dónde se registran
 GitHub Issues (plantilla en `.github/ISSUE_TEMPLATE/bug.yml`) si el repo lo usa; si no, un archivo por bug en `docs/bugs/`.

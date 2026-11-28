@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse (Bash): bloquea comandos destructivos para un proyecto de Unreal."""
+"""PreToolUse (Bash): bloquea comandos destructivos (vale para Unreal, Unity, Godot y web)."""
 import re
 import sys
 from pathlib import Path
@@ -7,9 +7,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from _comun import bloquear, config, leer_entrada  # noqa: E402
 
-CARPETAS = r"(Content|Source|Config|Plugins|docs|\.claude)"
+# Carpetas con trabajo del proyecto en cualquiera de los motores soportados
+CARPETAS = (r"(Content|Source|Config|Plugins"           # Unreal
+            r"|Assets|Packages|ProjectSettings"          # Unity
+            r"|addons|scenes|scripts"                    # Godot
+            r"|src|public"                               # web
+            r"|docs|\.claude)")
 
 REGLAS = [
+    (r"\b(rm|del|erase|Remove-Item)\b[^|;&\n]*\.meta\b", "borrado de archivos .meta de Unity (se pierden las referencias entre assets)"),
     (rf"\brm\s+(-[a-zA-Z]*[rR][a-zA-Z]*\s+)+.*\b{CARPETAS}\b", "borrado recursivo de una carpeta del proyecto"),
     (r"\brm\s+(-[a-zA-Z]*[rR][a-zA-Z]*\s+)+(/|~|\*|\.)(\s|$)", "borrado recursivo de raíz, home o directorio actual"),
     (rf"\bRemove-Item\b.*-Recurse.*\b{CARPETAS}\b", "borrado recursivo (PowerShell) de una carpeta del proyecto"),

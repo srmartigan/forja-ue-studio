@@ -1,0 +1,51 @@
+{
+  "id": "unreal",
+  "nombre": "Unreal Engine",
+  "abreviatura": "UE",
+  "lenguajes": ["C++", "Blueprints"],
+  "deteccion": "Un archivo *.uproject en la raíz del proyecto",
+  "proteccion": {
+    "extensiones_binarias": [".uasset", ".umap", ".ubulk", ".uexp", ".upk", ".utoc", ".ucas", ".pak", ".locres"],
+    "rutas_protegidas": ["Binaries/", "Intermediate/", "Saved/", "DerivedDataCache/", "Plugins/*/Binaries/", "Plugins/*/Intermediate/"],
+    "rutas_con_aviso": ["Config/DefaultEngine.ini", "Config/DefaultGame.ini", "*.uproject", "Source/*/*.Build.cs"]
+  },
+  "config": {
+    "proyecto": {"uproject": "", "modulo_principal": ""},
+    "motor": {"ruta": "", "plataforma_build": "Win64", "configuracion_build": "Development"},
+    "idiomas": {"ruta_localizacion": "Content/Localization/Game"}
+  },
+  "lint": {"extensiones": [".h", ".cpp"], "interruptor": "lint_codigo"},
+  "reindexar_al_editar": [".h", ".cpp", ".po", ".csv"],
+  "gitignore": [
+    "# --- Unreal Engine: carpetas generadas ---",
+    "Binaries/",
+    "Intermediate/",
+    "Saved/",
+    "DerivedDataCache/",
+    "Build/",
+    "Plugins/*/Binaries/",
+    "Plugins/*/Intermediate/",
+    "*.sln",
+    "*.suo",
+    "*.opensdf",
+    "*.sdf",
+    "*.VC.db",
+    "*.VC.opendb"
+  ],
+  "gitattributes": [
+    "# --- Unreal Engine ---",
+    "*.h    text",
+    "*.cpp  text",
+    "*.ini  text",
+    "*.uasset filter=lfs diff=lfs merge=lfs -text lockable",
+    "*.umap   filter=lfs diff=lfs merge=lfs -text lockable",
+    "*.ubulk  filter=lfs diff=lfs merge=lfs -text",
+    "*.uexp   filter=lfs diff=lfs merge=lfs -text",
+    "*.locres filter=lfs diff=lfs merge=lfs -text"
+  ],
+  "mcp": {
+    "unreal-mcp": {"type": "http", "url": "http://127.0.0.1:8000/mcp"}
+  },
+  "skills": ["motor", "compilar", "estandares-codigo", "uso-mcp-editor", "migrar-blueprint-a-cpp",
+             "perfilado-rendimiento", "pase-iluminacion", "checklist-release"]
+}

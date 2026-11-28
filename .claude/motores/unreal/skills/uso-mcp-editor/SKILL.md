@@ -1,5 +1,5 @@
 ---
-name: uso-mcp-unreal
+name: uso-mcp-editor
 description: Reglas y procedimiento para usar el MCP de Unreal Engine (control del editor) de forma segura. Consultar antes de la primera llamada al MCP en una sesión, o cuando una llamada al MCP falle.
 ---
 

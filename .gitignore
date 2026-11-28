@@ -1,24 +1,9 @@
-# --- Unreal Engine: carpetas generadas ---
-Binaries/
-Intermediate/
-Saved/
-DerivedDataCache/
-Build/
-Plugins/*/Binaries/
-Plugins/*/Intermediate/
-
 # --- IDEs ---
 .vs/
 .vscode/
 .idea/
-*.sln
-*.suo
-*.opensdf
-*.sdf
-*.VC.db
-*.VC.opendb
 
-# --- Claude: configuración personal (no se comparte) ---
+# --- Claude: configuración personal y archivos generados (no se comparten) ---
 CLAUDE.local.md
 .claude/indice/
 .claude/settings.local.json
@@ -28,3 +13,6 @@ CLAUDE.local.md
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Al activar un motor (/adaptar-plantilla) se añaden aquí sus carpetas generadas
+# (Binaries/ en Unreal, Library/ en Unity, .godot/ en Godot, node_modules/ en web…).

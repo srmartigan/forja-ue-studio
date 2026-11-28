@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """PreToolUse (Edit/Write/MultiEdit/NotebookEdit): protege binarios y carpetas generadas.
 
-- Binarios de Unreal (.uasset, .umap...) → bloqueado: se tocan solo vía MCP de Unreal.
-- Carpetas generadas (Binaries/, Intermediate/, Saved/...) → bloqueado.
-- Archivos sensibles (DefaultEngine.ini, .uproject, Build.cs) → se pide confirmación al humano.
+Las listas salen de studio.config.json (las completa el perfil del motor activo, .claude/motores/<motor>/):
+- extensiones_binarias → bloqueado: assets del motor (.uasset, .unity, .tscn…) se tocan vía editor/MCP.
+- rutas_protegidas     → bloqueado: carpetas generadas (Binaries/, Library/, .godot/, node_modules/…).
+- rutas_con_aviso      → se pide confirmación al humano (configuración global del proyecto).
 """
 import sys
 from pathlib import Path
@@ -31,8 +32,9 @@ def main():
 
     if ext in [e.lower() for e in cfg.get("extensiones_binarias", [])]:
         bloquear(
-            f"BLOQUEADO: '{rel}' es un archivo binario ({ext}). No se puede editar como texto.\n"
-            "Usa el MCP de Unreal para modificar assets o pide al Director que lo haga en el editor."
+            f"BLOQUEADO: '{rel}' es un asset o archivo binario ({ext}). No se edita como texto.\n"
+            "Modifícalo desde el editor del motor (vía MCP si está disponible; ver skill `motor`) "
+            "o pide al Director que lo haga."
         )
 
     for patron in cfg.get("rutas_protegidas", []):

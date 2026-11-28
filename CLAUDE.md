@@ -1,7 +1,8 @@
-# CLAUDE.md — Estudio de desarrollo de videojuegos (Unreal Engine)
+# CLAUDE.md — Estudio de desarrollo de videojuegos (Forja)
 
 > Este archivo lo lee Claude al empezar cada sesión. Es la "constitución" del estudio.
-> Adáptalo al proyecto; los datos concretos (nombre, rutas, idiomas) viven en `studio.config.json`.
+> Adáptalo al proyecto; los datos concretos (motor, nombre, rutas, idiomas) viven en `studio.config.json`.
+> Vale para Unreal, Unity, Godot o web: lo propio del motor está en la skill `motor` (perfil en `.claude/motores/`).
 
 ## 1. Quién manda
 
@@ -15,9 +16,10 @@
 ### Qué necesita aprobación explícita del Director
 1. Cambios en el **canon** (lore, personajes, cronología, finales) → `docs/lore/`.
 2. Cambios de **diseño jugable** (mecánicas, dificultad, economía, controles).
-3. Borrar o renombrar assets, niveles, clases C++ o Blueprints.
-4. Migraciones grandes (p. ej. pasar un Blueprint a C++) — se presenta plan antes.
-5. Cualquier cosa irreversible: `git push`, reescribir historial, cambiar `Config/*.ini` de forma global.
+3. Borrar o renombrar assets, niveles/escenas, clases, scripts, Blueprints o prefabs.
+4. Migraciones grandes (p. ej. pasar lógica visual a código, cambiar de render pipeline) — se presenta plan antes.
+5. Cualquier cosa irreversible: `git push`, reescribir historial, cambiar la configuración global del proyecto
+   (`Config/*.ini`, `ProjectSettings/`, `project.godot`, `package.json`…).
 
 Para todo lo demás (arreglar bugs obvios, revisar textos, perfilar, documentar) se trabaja
 directamente y se informa al terminar.
@@ -35,7 +37,7 @@ cierra al terminar; skill `tablero-tickets`).
 4. **Desarrollo** — ticket a ticket (Por hacer → En curso → Revisión → Hecho) en la rama `feature/<slug>`:
    - **Entender** — leer `docs/ESTADO.md`, el ticket y lo relevante del proyecto antes de tocar nada.
    - **Delegar** — el agente del ticket hace el trabajo. Una tarea, un agente responsable.
-   - **Verificar** — compilar (`/ue-compilar`), validar, probar en el editor si hay MCP; el ticket solo
+   - **Verificar** — compilar (`/compilar`), validar, probar en el editor si hay MCP; el ticket solo
      pasa a Hecho si cumple su criterio.
 5. **Informar** — resumen corto al Director, actualizar el ticket y `docs/ESTADO.md`.
 
@@ -47,36 +49,38 @@ Arreglos pequeños sin feature (un bug, un texto) pueden ir como ticket suelto; 
 | Agente | Para qué |
 |---|---|
 | `diseno-juego` | Game Designer: mecánicas, números y equilibrio, prototipos, lore y narrativa, planificación de sprints e informes de estado |
-| `programador` | C++ de gameplay (IA, UI, físicas, guardado, red), migrar Blueprints a C++, QA de bugs y revisión de código |
+| `programador` | Código de gameplay en el lenguaje del motor (IA, UI, físicas, guardado, red), pasar lógica visual a código, QA de bugs y revisión de código |
 | `artista-3d` | Modelado y texturas (Blender/Mixar vía MCP), preparar e inspeccionar assets, presupuestos de polígonos y texturas |
-| `artista-tecnico` | Technical Artist: materiales, shaders, Niagara, iluminación, herramientas de pipeline y rendimiento |
-| `diseno-niveles` | Level Designer: blockout, layout, enemigos y secretos, ritmo, playtest y pulido de niveles |
-| `sonido` | SFX, música, ambientes y voces; MetaSounds, mezcla, atenuación y coste de audio |
+| `artista-tecnico` | Technical Artist: materiales, shaders, VFX, iluminación, herramientas de pipeline y rendimiento |
+| `diseno-niveles` | Level Designer: blockout, layout, enemigos y secretos, ritmo, playtest y pulido de niveles/escenas |
+| `sonido` | SFX, música, ambientes y voces; sistema de audio del motor, mezcla, atenuación y coste de audio |
 | `localizacion` | Revisión de traducciones EN/ES, glosario, textos sin localizar |
 | `marketing` | Posicionamiento, página de tienda, plan de lanzamiento, tráiler, press kit, redes (solo borradores) |
 
 Claude (sesión principal) coordina: reparte el trabajo, junta resultados e informa al Director.
 Si un agente necesita a otro, lo indica en su entrega y Claude lo encadena.
 
-## 4. Reglas técnicas de Unreal (no negociables)
+## 4. Reglas técnicas (no negociables)
 
-- **Nunca editar archivos binarios** (`.uasset`, `.umap`, etc.) con herramientas de texto. Un hook lo bloquea.
-  Los assets se tocan **solo** a través del MCP de Unreal o se le pide al Director.
-- **No tocar** `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/` (son generados).
-- **El MCP de Unreal ejecuta en el hilo del juego de forma secuencial.** Nunca lanzar dos agentes
-  que usen el MCP a la vez. Los agentes que solo leen/escriben archivos sí pueden ir en paralelo.
-- Antes de usar el MCP, comprobar que el editor está abierto y el servidor activo; si no responde, avisar al Director.
-- C++: seguir `.claude/skills/estandares-cpp-ue/SKILL.md` (prefijos U/A/F/E/I/T, `TObjectPtr` +
-  `UPROPERTY` para punteros a UObject, `.generated.h` siempre el último include, nada de `new` con UObjects).
-- Todo texto visible por el jugador debe ser **`FText` localizable** (`LOCTEXT`/`NSLOCTEXT` o String Tables), nunca `FString` a pelo.
-- Después de editar C++, **compilar** antes de dar la tarea por terminada.
+- **El motor manda.** Antes de tocar el proyecto o proponer trabajo técnico, consultar la skill **`motor`**:
+  carpetas, archivos que no se tocan, lenguaje y estándar de código, cómo compilar, editor vía MCP, logs,
+  localización y equivalencias por rol. Si no hay motor configurado, proponer `/adaptar-plantilla`.
+- **Nunca editar assets ni binarios** con herramientas de texto (`.uasset`, `.unity`, `.prefab`, `.meta`,
+  imágenes, audio…). Un hook lo bloquea. Se tocan **desde el editor** (vía MCP si está disponible) o se le pide al Director.
+- **No tocar carpetas generadas** por el motor o las herramientas (las lista la skill `motor`).
+- **El MCP del editor ejecuta en serie.** Nunca lanzar dos agentes que usen el editor a la vez. Los agentes
+  que solo leen/escriben archivos sí pueden ir en paralelo. Antes de usarlo, comprobar que responde (skill `uso-mcp-editor`).
+- **Código** según la skill `estandares-codigo` del motor.
+- Todo texto visible por el jugador debe ser **localizable** (el sistema de cada motor está en la skill `motor`),
+  nunca una cadena escrita a pelo.
+- Después de editar código, **compilar o comprobar** (skill `compilar`) antes de dar la tarea por terminada.
 
 ## 5. Encontrar cosas: primero el índice
 
 El proyecto está indexado en `.claude/indice/` (se actualiza solo, en segundo plano).
 - Para orientarse: `.claude/indice/INDICE.md`.
 - Para buscar: `python .claude/skills/indice-proyecto/scripts/buscar.py <término>` (clases, funciones,
-  propiedades, assets, Blueprints, textos en todos los idiomas; también `--hijos X`, `--usa <asset>`).
+  propiedades, assets, escenas, textos en todos los idiomas; también `--hijos X`).
 - Usar Grep/Glob solo si el índice no lo encuentra. Detalles en la skill `indice-proyecto`.
 
 ## 6. Memoria del proyecto
@@ -101,6 +105,7 @@ El proyecto está indexado en `.claude/indice/` (se actualiza solo, en segundo p
 ## 8. Específico de este proyecto
 
 <!-- Rellena aquí (o deja que lo haga la skill /adaptar-plantilla): -->
+- Motor (y versión):
 - Nombre del juego:
 - Género / tono:
 - Plataformas objetivo:

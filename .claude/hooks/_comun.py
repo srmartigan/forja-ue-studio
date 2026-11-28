@@ -13,11 +13,12 @@ import sys
 from pathlib import Path
 
 DEFAULTS = {
-    "hooks": {"bloquear_binarios": True, "bash_seguro": True, "lint_cpp": True,
+    "hooks": {"bloquear_binarios": True, "bash_seguro": True, "lint_codigo": True,
               "validar_po": True, "contexto_al_iniciar": True,
               "indexar_en_segundo_plano": True, "tablero_auto": True},
-    "extensiones_binarias": [".uasset", ".umap", ".ubulk", ".uexp", ".locres", ".pak", ".utoc", ".ucas"],
-    "rutas_protegidas": ["Binaries/", "Intermediate/", "Saved/", "DerivedDataCache/", ".git/"],
+    # Valores mínimos por si no hay studio.config.json; al activar un motor se completan con su perfil.
+    "extensiones_binarias": [".uasset", ".umap", ".png", ".jpg", ".psd", ".fbx", ".wav", ".mp3", ".ogg", ".exe", ".dll"],
+    "rutas_protegidas": [".git/", ".claude/tablero-runtime/", ".claude/indice/"],
     "rutas_con_aviso": [],
 }
 
@@ -40,6 +41,36 @@ def config() -> dict:
     except Exception:
         pass
     return cfg
+
+
+def motores():
+    """Módulo .claude/motores/motor.py (detección y perfiles de motor), o None."""
+    try:
+        import importlib.util
+        ruta = raiz() / ".claude" / "motores" / "motor.py"
+        if not ruta.exists():
+            return None
+        spec = importlib.util.spec_from_file_location("forja_motor", ruta)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
+
+
+def perfil_motor() -> dict:
+    """motor.json del motor activo ({} si no hay motor configurado)."""
+    m = motores()
+    if not m:
+        return {}
+    id_ = m.motor_activo(raiz())
+    return (m.cargar_perfil(id_) or {}) if id_ else {}
+
+
+def modulo_motor(nombre: str):
+    """lint.py / indice.py del motor activo, o None."""
+    m = motores()
+    return m.cargar_modulo(raiz(), nombre) if m else None
 
 
 def leer_entrada() -> dict:

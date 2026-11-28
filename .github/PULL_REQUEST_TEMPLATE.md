@@ -8,7 +8,7 @@
 1.
 
 ## Comprobaciones
-- [ ] Compila (`/ue-compilar`)
+- [ ] Compila (`/compilar`)
 - [ ] Revisado por `programador` en modo revisión (si toca C++)
 - [ ] Sin errores nuevos en el log
 - [ ] `docs/ESTADO.md` actualizado

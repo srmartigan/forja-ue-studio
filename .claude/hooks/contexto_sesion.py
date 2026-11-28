@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from _comun import config, lanzar_indexado, raiz  # noqa: E402
+from _comun import config, lanzar_indexado, perfil_motor, raiz  # noqa: E402
 
 
 def git(*args):
@@ -41,11 +41,21 @@ def main():
         if not cfg["hooks"].get("contexto_al_iniciar", True):
             return
         p = cfg.get("proyecto", {})
+        perfil = perfil_motor()
+        if perfil:
+            motor_txt = f"{perfil.get('nombre', '?')} {p.get('version_motor', '')}".strip()
+        else:
+            motor_txt = "motor sin configurar"
         partes = [
-            f"## Contexto del estudio — {p.get('nombre', '?')} (UE {p.get('version_motor', '?')})",
+            f"## Contexto del estudio — {p.get('nombre', '?')} ({motor_txt})",
             "Recuerda: el humano es el Director y Diseñador Principal; habla con él en español.",
-            "El MCP de Unreal es secuencial: nunca dos agentes usándolo a la vez.",
         ]
+        if perfil:
+            partes.append("Reglas técnicas del motor: skill `motor` (consúltala antes de tocar el proyecto). "
+                          "Si se usa el MCP del editor: es secuencial, nunca dos agentes a la vez.")
+        else:
+            partes.append("No hay motor configurado: propón al Director ejecutar /adaptar-plantilla "
+                          "(detecta Unreal, Unity, Godot o web, o le deja elegir).")
         rama = git("rev-parse", "--abbrev-ref", "HEAD")
         if rama:
             cambios = git("status", "--porcelain")

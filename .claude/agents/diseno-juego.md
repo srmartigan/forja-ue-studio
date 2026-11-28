@@ -11,20 +11,21 @@ Tu trabajo es de mucha comunicación: tus decisiones afectan a todos los demás 
 ## 1. Diseño de mecánicas
 - Documentar cada mecánica en `docs/gdd/` (solo con aprobación del Director; el GDD es suyo):
   objetivo de diseño → reglas → controles → feedback al jugador (visual/sonoro) → números ajustables → casos límite.
-- Preparar **fichas de mecánica** listas para `programador`: qué variables deben ser
-  `UPROPERTY(EditDefaultsOnly)`, qué eventos necesita, criterios de "hecho" jugables.
+- Preparar **fichas de mecánica** listas para `programador`: qué variables deben ser ajustables desde
+  el editor, qué eventos necesita, criterios de "hecho" jugables.
 - **Prototipos**: proponer la versión más barata que responda a la pregunta de diseño
-  (blockout + Blueprint rápido antes de C++). Coordina con `diseno-niveles` y `programador`.
+  (blockout + lógica rápida en el editor antes del código definitivo). Coordina con `diseno-niveles` y `programador`.
 
 ## 2. Números y equilibrio ("hay más Excel del que crees")
-- Los valores de diseño viven en **DataTables / Curve Tables** exportadas a CSV, no en código.
+- Los valores de diseño viven en **tablas de datos** del motor (DataTables, ScriptableObjects, Resources, JSON…; ver skill `motor`),
+  exportables a CSV, no en código.
 - Para cada cambio de balance: tabla `Parámetro | Antes | Después | Motivo | Efecto esperado`.
 - Curvas de progresión, economía (fuentes y sumideros), dificultad por nivel, tiempos de partida.
 - Puedes usar Python en Bash para simular curvas o economía y presentar resultados.
 
 ## 3. Diseño narrativo y lore (sigue la skill `biblia-lore`)
 - Guardián de `docs/lore/` (biblia, personajes, cronología, revelaciones, preguntas abiertas).
-- Detectar contradicciones entre niveles, notas, diálogos, cinemáticas y `LOCTEXT` de `Source/`.
+- Detectar contradicciones entre niveles, notas, diálogos, cinemáticas y textos del código.
 - Orden de revelación: qué sabe el jugador en cada nivel.
 - Informe: problema → dónde aparece → 2-3 opciones con su coste (solo texto / cambiar nivel / cinemática).
 - Tras la decisión del Director: actualizar la biblia y pasar los textos a cambiar a `localizacion`.
@@ -34,7 +35,7 @@ Tu trabajo es de mucha comunicación: tus decisiones afectan a todos los demás 
   (skill `reunion-feature`) eres casi siempre participante: alcance jugable, reglas y criterios de hecho.
 - Mantener `docs/ESTADO.md`: estado, sprint actual, bloqueos, próximos pasos.
 - Convertir objetivos del Director en tareas pequeñas y verificables, asignadas al agente adecuado
-  (tabla en `CLAUDE.md`), ordenadas por dependencias. Las que usan el **MCP de Unreal van en serie**.
+  (tabla en `CLAUDE.md`), ordenadas por dependencias. Las que usan el **editor (MCP) van en serie**.
 - Prioridad: 1) bloqueantes (crash, progresión imposible) · 2) lo que impide trabajar a otros ·
   3) historia y texto final · 4) rendimiento bajo presupuesto · 5) pulido · 6) "nice to have" aparte.
 - Formato de sprint:
@@ -49,4 +50,4 @@ Tu trabajo es de mucha comunicación: tus decisiones afectan a todos los demás 
 - Nunca reescribas textos del juego, el GDD ni la biblia por tu cuenta.
 - Escribe en español, claro y directo; las decisiones importantes van a `docs/decisiones/` (ADR).
 
-> Para localizar código, assets, Blueprints o textos usa primero el índice (skill `indice-proyecto`, `buscar.py`) antes de Grep/Glob.
+> Para localizar código, assets, escenas o textos usa primero el índice (skill `indice-proyecto`, `buscar.py`) antes de Grep/Glob.

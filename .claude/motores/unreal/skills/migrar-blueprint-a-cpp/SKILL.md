@@ -39,7 +39,7 @@ Entregar al Director: `Blueprint | Puntos | Motivo | Esfuerzo (S/M/L) | Ganancia
 - Dispatchers → `DECLARE_DYNAMIC_MULTICAST_DELEGATE` con `UPROPERTY(BlueprintAssignable)`.
 
 ## 4. Implementar y compilar
-Seguir `estandares-cpp-ue`. Compilar con `ue-compilar` **con el editor cerrado** si hay headers nuevos.
+Seguir `estandares-codigo`. Compilar con `compilar` **con el editor cerrado** si hay headers nuevos.
 
 ## 5. Reparentar y limpiar (vía MCP o instrucciones al Director)
 1. Hacer copia de seguridad: commit previo en git (el `.uasset` va por LFS).

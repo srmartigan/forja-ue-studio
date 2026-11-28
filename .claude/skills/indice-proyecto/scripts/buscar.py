@@ -4,9 +4,9 @@
 Uso:
   python buscar.py <término>                      # busca en todo
   python buscar.py <término> --en clases|funciones|propiedades|assets|textos|blueprints
-  python buscar.py --hijos ACharacter             # clases C++ y Blueprints que heredan de X
-  python buscar.py --usa /Game/Audio/S_Door       # Blueprints que dependen de un asset (requiere blueprints.json)
-  python buscar.py --tipo Map                     # assets de un tipo (Map, Blueprint, Widget, DataTable...)
+  python buscar.py --hijos ACharacter             # clases que heredan de X (en Unreal, también Blueprints)
+  python buscar.py --usa /Game/Audio/S_Door       # Unreal: Blueprints que dependen de un asset (requiere blueprints.json)
+  python buscar.py --tipo Map                     # assets de un tipo (Map, Blueprint, Scene, Prefab, Material...)
 Opciones: --max N (por defecto 25), --exacto
 """
 import argparse
@@ -59,22 +59,27 @@ def main():
         print("No hay índice. Ejecuta: python .claude/skills/indice-proyecto/scripts/indexar.py")
         return 1
 
-    cpp = cargar("cpp.json", {"tipos": [], "funciones": [], "propiedades": [], "delegados": [], "loctext": []})
+    vacio = {"tipos": [], "funciones": [], "propiedades": [], "delegados": [], "loctext": []}
+    cpp = cargar("codigo.json", None) or cargar("cpp.json", vacio)  # cpp.json: índices de versiones anteriores
     assets = cargar("assets.json", {"assets": []})["assets"]
     bps = cargar("blueprints.json", {"blueprints": []}).get("blueprints", [])
+    try:
+        motor_id = (json.loads((raiz() / "studio.config.json").read_text(encoding="utf-8")).get("motor") or {}).get("id", "")
+    except Exception:
+        motor_id = ""
 
     if a.hijos:
         q = a.hijos.lower()
         print(f"## Heredan de {a.hijos}")
         directos = [t for t in cpp["tipos"] if (t.get("padre") or "").lower() == q]
         for t in directos:
-            print(f"  C++  {t['nombre']}  — {t['archivo']}:{t['linea']}")
+            print(f"  clase  {t['nombre']}  — {t['archivo']}:{t['linea']}")
         nombres = {q} | {t["nombre"].lower() for t in directos}
         for b in bps:
             padre = (b.get("padre") or "").lower()
             if any(padre.endswith(n) or padre.endswith(n.lstrip("ua")) for n in nombres):
                 print(f"  BP   {b['nombre']}  ({b.get('padre')})  — {b['ruta']}")
-        if not bps:
+        if not bps and motor_id == "unreal":
             print("  (sin blueprints.json: ejecuta exportar_desde_editor.py en el editor para ver Blueprints)")
         return 0
 

@@ -1,10 +1,13 @@
-# Forja · Estudio de videojuegos con IA para Unreal Engine
+# Forja · Estudio de videojuegos con IA
 
 **Forja** es una plantilla que convierte [Claude Code](https://claude.com/claude-code) en un
-**estudio de desarrollo de videojuegos para Unreal Engine 5**: un equipo de agentes especializados
-(Game Designer, programador, artistas, Level Designer, sonido, localización, marketing), un
-**tablero tipo Trello** con features y tickets, **reuniones de equipo** para planificar cada feature,
-skills de Unreal, hooks de seguridad y una memoria del proyecto que se mantiene sola.
+**estudio de desarrollo de videojuegos** para **Unreal Engine** y **Unity** (Godot y web, en camino):
+un equipo de agentes especializados (Game Designer, programador, artistas, Level Designer, sonido,
+localización, marketing), un **tablero tipo Trello** con features y tickets, **reuniones de equipo** para
+planificar cada feature, skills técnicas de cada motor, hooks de seguridad y una memoria del proyecto
+que se mantiene sola.
+
+Forja **averigua el motor** de un proyecto que ya existe, o te deja **elegirlo** si empiezas uno nuevo.
 
 Está pensada para estudios indie pequeños (de 1 a 5 personas) en los que **una persona es el Director
 del proyecto**: el humano decide (diseño, historia, alcance, estilo) y el equipo de IA propone, ejecuta
@@ -17,11 +20,12 @@ y documenta. Sirve para proyectos **nuevos** y para proyectos **ya empezados**.
 ## Índice
 
 1. [Qué incluye](#qué-incluye)
-2. [Cómo funciona](#cómo-funciona)
-3. [Requisitos](#requisitos)
-4. [Instalación](#instalación)
-5. [Primer uso](#primer-uso)
-6. [Guía de uso](#guía-de-uso)
+2. [Motores compatibles](#motores-compatibles)
+3. [Cómo funciona](#cómo-funciona)
+4. [Requisitos](#requisitos)
+5. [Instalación](#instalación)
+6. [Primer uso](#primer-uso)
+7. [Guía de uso](#guía-de-uso)
    - [Hablar con el estudio](#hablar-con-el-estudio)
    - [El equipo de agentes](#el-equipo-de-agentes)
    - [El tablero](#el-tablero)
@@ -30,13 +34,13 @@ y documenta. Sirve para proyectos **nuevos** y para proyectos **ya empezados**.
    - [Hooks y seguridad](#hooks-y-seguridad)
    - [Índice del proyecto](#índice-del-proyecto)
    - [Memoria del proyecto](#memoria-del-proyecto)
-7. [Configuración](#configuración)
-8. [Personalizar](#personalizar)
-9. [Actualizar la plantilla en tus proyectos](#actualizar-la-plantilla-en-tus-proyectos)
-10. [Estructura de carpetas](#estructura-de-carpetas)
-11. [Solución de problemas](#solución-de-problemas)
-12. [Contribuir](#contribuir)
-13. [Licencia](#licencia)
+8. [Configuración](#configuración)
+9. [Personalizar](#personalizar)
+10. [Actualizar la plantilla en tus proyectos](#actualizar-la-plantilla-en-tus-proyectos)
+11. [Estructura de carpetas](#estructura-de-carpetas)
+12. [Solución de problemas](#solución-de-problemas)
+13. [Contribuir](#contribuir)
+14. [Licencia](#licencia)
 
 ---
 
@@ -49,14 +53,33 @@ y documenta. Sirve para proyectos **nuevos** y para proyectos **ya empezados**.
   adjuntas. Se abre solo al iniciar Claude Code y se cierra al terminar.
 - **Reuniones de feature**: los agentes implicados proponen en paralelo alcance, riesgos y tickets;
   Claude lo junta en un plan y tú lo apruebas antes de que se cree nada.
-- **16 skills** de Unreal y de producción: compilar, estándar C++, migrar Blueprints a C++, perfilado,
-  iluminación, pulido de niveles, localización, lore, bugs, release…
-- **Hooks de seguridad**: impiden editar binarios (`.uasset`, `.umap`…), bloquean comandos
-  destructivos y revisan el C++ y las traducciones después de cada edición.
-- **Índice del proyecto** en segundo plano (clases, funciones, assets, Blueprints, textos) para que la
+- **Perfiles de motor**: cada motor trae sus reglas (skill `motor`), estándar de código, cómo compilar y
+  probar, uso del editor vía MCP, perfilado, iluminación y checklist de release.
+- **Skills de producción** comunes: reuniones, sprints, tablero, lore, bugs, traducción, pulido de niveles.
+- **Hooks de seguridad**: impiden editar assets del motor como texto (`.uasset`, escenas y prefabs de Unity,
+  `.meta`…), bloquean comandos destructivos y revisan el código y las traducciones tras cada edición.
+- **Índice del proyecto** en segundo plano (clases, funciones, assets, escenas, textos) para que la
   IA encuentre las cosas sin recorrer todo el proyecto.
 - **Documentación viva** en `docs/`: estado, GDD, lore, glosario, niveles, rendimiento, decisiones.
 - **Instalador** que añade la plantilla a un proyecto existente **sin borrar ni pisar nada**.
+
+---
+
+## Motores compatibles
+
+| Motor | Estado | Qué trae su perfil |
+|---|---|---|
+| **Unreal Engine 5** | Completo | C++ y Blueprints, UnrealBuildTool, migrar Blueprints a C++, Lumen/Niagara/MetaSounds, Unreal Insights, MCP de Unreal, índice de C++ y `Content/` |
+| **Unity** (2021 LTS en adelante, Unity 6) | Completo | C# y su estándar, compilación y tests en batchmode (o lectura del `Editor.log` con el editor abierto), protección de `.meta`, escenas y prefabs, URP/HDRP, Profiler, Localization, índice de C# y `Assets/` |
+| **Godot 4** | En preparación | Se detecta; funcionan las partes comunes (tablero, reuniones, agentes, docs) |
+| **Web** (Phaser, Three.js, Babylon.js, PixiJS…) | En preparación | Se detecta; funcionan las partes comunes |
+
+**Cómo se elige el motor**
+- **Proyecto existente**: Forja lo averigua solo (`*.uproject` → Unreal, `ProjectSettings/ProjectVersion.txt`
+  → Unity, `project.godot` → Godot, `package.json` con una librería de juegos → web) y lee la versión.
+- **Proyecto nuevo**: `/adaptar-plantilla` te pregunta qué motor quieres, o lo indicas al instalar con `--motor unity`.
+- **Cambiar de motor**: `python .claude/motores/motor.py activar <motor>`. Se cambian las skills técnicas y la
+  protección de archivos; tu tablero y tus documentos no se tocan.
 
 ---
 
@@ -73,7 +96,8 @@ y documenta. Sirve para proyectos **nuevos** y para proyectos **ya empezados**.
   juego                                                  niveles      · marketing
              │
              ▼
-   Tablero (docs/tablero/)  ◄──►  Proyecto de Unreal (archivos + editor vía MCP)
+   Tablero (docs/tablero/)  ◄──►  Proyecto del juego (archivos + editor vía MCP)
+                                    reglas técnicas: skill `motor` del motor activo
 ```
 
 **El flujo de trabajo** gira en torno a features:
@@ -95,9 +119,9 @@ y documenta. Sirve para proyectos **nuevos** y para proyectos **ya empezados**.
 | [Claude Code](https://claude.com/claude-code) | Todo | CLI, app de escritorio o extensión de IDE |
 | **Python 3.10 o superior** en el PATH | Hooks, tablero, índice, scripts | Sin dependencias externas. En Windows comprueba si el comando es `python` o `py` |
 | **Git** y **Git LFS** | Versionar el proyecto y los binarios | `git lfs install`. Si usas Perforce, ignora `.gitattributes` |
-| **Unreal Engine 5** | Tu juego | Probado con la estructura de UE 5.x |
-| Plugin **Unreal MCP** en el editor | Que los agentes trabajen dentro del editor (niveles, Blueprints, luces…) | Recomendado. Sin él, los agentes trabajan solo con archivos y te dan instrucciones paso a paso |
-| *Python Editor Script Plugin* | Exportar Blueprints al índice | Opcional |
+| Tu motor: **Unreal Engine 5** o **Unity** | Tu juego | Godot y web: solo las partes comunes por ahora |
+| Un **servidor MCP para el editor** | Que los agentes trabajen dentro del editor (niveles, escenas, luces…) | Recomendado. Unreal: plugin *Unreal MCP*. Unity: un servidor MCP para Unity (ver skill `uso-mcp-editor`). Sin él, los agentes trabajan con archivos y te dan instrucciones paso a paso |
+| *Python Editor Script Plugin* (Unreal) | Exportar Blueprints al índice | Opcional |
 | Microsoft Edge o Google Chrome | Abrir el tablero en su propia ventana | Opcional: si no hay, se abre en el navegador predeterminado |
 | MCP de Blender o Mixar | Que `artista-3d` modele y texture | Opcional |
 
@@ -108,7 +132,7 @@ y documenta. Sirve para proyectos **nuevos** y para proyectos **ya empezados**.
 ### Opción A — Proyecto nuevo
 
 1. En GitHub, pulsa **Use this template → Create a new repository** (o clona este repositorio).
-2. Clona tu repositorio nuevo y crea el proyecto de Unreal **dentro** de esa carpeta
+2. Clona tu repositorio nuevo y crea el proyecto de tu motor **dentro** de esa carpeta
    (o copia dentro un proyecto que ya tengas).
 3. Sigue con [Primer uso](#primer-uso).
 
@@ -123,8 +147,11 @@ cd forja-ue-studio
 # 1. Ver qué haría, sin tocar nada
 python scripts/instalar.py "D:/Proyectos/MiJuego" --dry-run
 
-# 2. Instalar
+# 2. Instalar (detecta el motor)
 python scripts/instalar.py "D:/Proyectos/MiJuego"
+
+# Proyecto nuevo y vacío: indica el motor
+python scripts/instalar.py "D:/Proyectos/MiJuego" --motor unity
 
 # En Windows, si tu comando de Python es "py":
 py scripts/instalar.py "D:/Proyectos/MiJuego" --python py
@@ -132,29 +159,36 @@ py scripts/instalar.py "D:/Proyectos/MiJuego" --python py
 
 | Opción | Qué hace |
 |---|---|
+| `--motor` | `auto` (por defecto: detectar), `unreal`, `unity` o `ninguno` |
 | `--dry-run` | Muestra lo que haría, sin escribir nada |
 | `--python py` | Comando de Python que usarán los hooks (`python`, `py` o `python3`) |
-| `--actualizar` | Refresca agentes, skills, hooks y el tablero con la última versión de la plantilla |
+| `--actualizar` | Refresca agentes, skills, hooks, perfiles de motor y el tablero con la última versión |
 
 **El instalador nunca borra nada de tu proyecto:**
 
-- Detecta el `.uproject`, la versión del motor, el módulo principal y los idiomas, y crea `studio.config.json`.
+- Detecta el motor y su versión (y en Unreal el módulo principal; en Unity el render pipeline y los paquetes),
+  activa su perfil y crea `studio.config.json`.
 - Si ya tienes un `CLAUDE.md`, deja `CLAUDE.plantilla.md` al lado para que los fusiones (a mano o pidiéndoselo a Claude).
-- Fusiona `.claude/settings.json`, `.mcp.json`, `.gitignore` y `.gitattributes` sin pisar lo tuyo.
+- Fusiona `.claude/settings.json`, `.mcp.json`, `.gitignore` y `.gitattributes` sin pisar lo tuyo
+  (cada motor añade sus carpetas generadas y sus reglas de Git LFS).
 - Solo crea los documentos de `docs/` que falten. El tablero empieza vacío.
 
 ---
 
 ## Primer uso
 
-1. **Abre el editor de Unreal** con el plugin Unreal MCP activo.
-   `.mcp.json` apunta a `http://127.0.0.1:8000/mcp`. Si tu plugin usa otro puerto o URL, cámbialo ahí
-   (con el plugin de Epic, el comando de consola `ModelContextProtocol.GenerateClientConfig` genera la configuración).
+1. **Abre el editor de tu motor** (con su servidor MCP, si lo usas).
+   - **Unreal**: `.mcp.json` apunta a `http://127.0.0.1:8000/mcp`. Si tu plugin usa otro puerto o URL,
+     cámbialo ahí (con el plugin de Epic, el comando de consola `ModelContextProtocol.GenerateClientConfig`
+     genera la configuración).
+   - **Unity**: instala el servidor MCP para Unity que prefieras y añádelo a `.mcp.json` siguiendo sus
+     instrucciones. Comprueba en *Project Settings → Editor* que usas **Force Text** y **Visible Meta Files**.
 2. **Abre Claude Code en la carpeta del proyecto** (`claude` en la terminal o la app de escritorio).
    Acepta el servidor MCP del proyecto y los hooks cuando te lo pregunte.
    - Al iniciar, se abrirá **el tablero** en una ventana propia (`http://localhost:8765`).
 3. Escribe **`/adaptar-plantilla`**. Claude:
-   - detecta el proyecto y te pregunta lo que no pueda saber (género, tono, plataformas, FPS objetivo, idiomas);
+   - detecta el motor (o te pregunta cuál quieres si el proyecto es nuevo) y activa su perfil;
+   - te pregunta lo que no pueda saber (género, tono, plataformas, FPS objetivo, idiomas);
    - rellena `studio.config.json`, la sección 8 de `CLAUDE.md` y `docs/ESTADO.md`;
    - genera el índice del proyecto y comprueba que el tablero arranca;
    - te propone un primer sprint.
@@ -175,11 +209,12 @@ Habla con Claude como con tu jefe de producción. Él decide qué agente hace ca
 | Trabajar un ticket | «Empieza el T-0012» · «Sigue con lo que estaba en curso» |
 | Arreglar un bug | «Este es el log del crash: [pegar]. Regístralo y busca la causa» |
 | Rendimiento | «El nivel del sótano va a 40 FPS. Encuentra por qué» |
-| Migrar Blueprints | «Audita los Blueprints y dime cuáles merece la pena pasar a C++» |
+| Compilar | «¿Compila?» · «Pasa los tests» |
+| Migrar Blueprints (Unreal) | «Audita los Blueprints y dime cuáles merece la pena pasar a C++» |
 | Historia | «Revisa la coherencia del lore entre todos los niveles» |
 | Traducción | «Revisa la traducción al inglés de los menús; explícame cada cambio» |
 | Niveles | «Pase de pulido del nivel 3» · «Pase de iluminación del pasillo principal» |
-| Buscar | «¿Qué Blueprints heredan de BP_InteractableBase?» |
+| Buscar | «¿Qué clases heredan de MonoBehaviour?» · «¿Qué Blueprints heredan de BP_InteractableBase?» |
 | Marketing | «Prepara la página de Steam y un plan para el Next Fest» |
 | Publicar | «Prepara la build de la demo» |
 
@@ -189,18 +224,22 @@ También puedes pedir un agente concreto: «que el artista técnico revise los m
 
 | Agente | Rol | Qué hace |
 |---|---|---|
-| `diseno-juego` | **Game Designer** | Mecánicas, reglas, números y equilibrio (DataTables), prototipos, diseño narrativo y lore, planificación de sprints e informes de estado |
-| `programador` | **Programador** | C++ de gameplay (IA, UI, físicas, guardado, red), clases base para Blueprints, migración Blueprint → C++, QA de bugs y revisión de código (en modo solo lectura) |
+| `diseno-juego` | **Game Designer** | Mecánicas, reglas, números y equilibrio (tablas de datos del motor), prototipos, diseño narrativo y lore, planificación de sprints e informes de estado |
+| `programador` | **Programador** | Código de gameplay en el lenguaje del motor (C++ en Unreal, C# en Unity): IA, UI, físicas, guardado, red; pasar lógica visual a código, QA de bugs y revisión de código (en modo solo lectura) |
 | `artista-3d` | **Artista 3D** | Modelado y texturas (con Blender/Mixar vía MCP o encargos paso a paso), preparación de assets para el motor, presupuestos de polígonos y memoria |
-| `artista-tecnico` | **Technical Artist** | Materiales y shaders, VFX con Niagara, iluminación (Lumen, sombras, post-proceso), herramientas de pipeline y todo el rendimiento (medir antes y después) |
+| `artista-tecnico` | **Technical Artist** | Materiales y shaders, VFX (Niagara, VFX Graph…), iluminación, herramientas de pipeline y todo el rendimiento (medir antes y después) |
 | `diseno-niveles` | **Level Designer** | Blockout, layout, colocación de enemigos y secretos, ritmo, guía de la mirada, playtest y pulido final |
-| `sonido` | **Diseño de sonido** | SFX, música, ambientes y voces; MetaSounds, Sound Classes, atenuación, concurrencia y mezcla |
+| `sonido` | **Diseño de sonido** | SFX, música, ambientes y voces; sistema de audio del motor (MetaSounds, Audio Mixer…), atenuación, límite de voces y mezcla |
 | `localizacion` | **Localización** | Traducciones (por defecto EN ⇄ ES), glosario, texto sin localizar, marcadores y longitud en UI. Explica cada cambio en español |
 | `marketing` | **Marketing y comunidad** | Posicionamiento, página de tienda, plan de lanzamiento, guion de tráiler, press kit, redes. **Solo borradores: nunca publica ni envía nada** |
 
+Los agentes no llevan nada de un motor concreto: para lo técnico consultan la skill **`motor`** del
+perfil activo (carpetas, archivos intocables, lenguaje, cómo compilar, logs, localización…).
+
 **Qué necesita siempre tu aprobación** (definido en `CLAUDE.md`):
-cambios de canon o de diseño jugable, borrar o renombrar assets, clases o Blueprints, migraciones
-grandes, cambios globales en `Config/*.ini` y cualquier cosa irreversible (`git push`, reescribir historial).
+cambios de canon o de diseño jugable, borrar o renombrar assets, clases, scripts, Blueprints o prefabs,
+migraciones grandes, cambios en la configuración global del proyecto y cualquier cosa irreversible
+(`git push`, reescribir historial).
 Para lo demás (bugs obvios, revisar textos, perfilar, documentar) el equipo trabaja y te informa al terminar.
 
 ### El tablero
@@ -254,24 +293,32 @@ Lo que hagas en el tablero le llega a él y lo que haga él aparece en el tabler
 
 Las skills son procedimientos que Claude sigue solo cuando hacen falta. También puedes invocarlas con `/nombre`.
 
+**Comunes a cualquier motor**
+
 | Skill | Para qué |
 |---|---|
-| `adaptar-plantilla` | Configurar la plantilla para tu proyecto (primer uso) |
+| `adaptar-plantilla` | Configurar la plantilla: detectar o elegir el motor, activar su perfil (primer uso) |
 | `tablero-tickets` | Leer y actualizar el tablero |
 | `reunion-feature` | Reunir al equipo para planificar una feature |
 | `planificar-sprint` | Backlog priorizado, sprint e informes de estado |
-| `indice-proyecto` | Buscar clases, funciones, assets, Blueprints y textos |
-| `ue-compilar` | Compilar con UnrealBuildTool y resumir los errores |
-| `estandares-cpp-ue` | Estándar de código C++ del estudio |
-| `uso-mcp-unreal` | Reglas para usar el editor vía MCP con seguridad |
-| `migrar-blueprint-a-cpp` | Auditar Blueprints y migrar su lógica sin cambiar el comportamiento |
-| `perfilado-rendimiento` | `stat unit`, CSV Profiler, Unreal Insights, memreport |
-| `pase-iluminacion` | Atmósfera, legibilidad y coste de la iluminación |
+| `indice-proyecto` | Buscar clases, funciones, assets, escenas y textos |
 | `pulido-nivel` | Checklist de nivel terminado |
-| `revision-traduccion` | Revisar `.po` y String Tables, marcadores y texto sin localizar |
+| `revision-traduccion` | Revisar traducciones (`.po`, CSV, String Tables), marcadores y texto sin localizar |
 | `biblia-lore` | Mantener la biblia de lore y su coherencia |
 | `reportar-bug` | Registrar, clasificar (S1–S4), investigar y verificar bugs |
-| `checklist-release` | Preparar una build de demo o de lanzamiento |
+
+**Del motor activo** (mismo nombre en todos los motores; cada perfil trae su versión)
+
+| Skill | Unreal | Unity |
+|---|---|---|
+| `motor` | Reglas técnicas de Unreal y equivalencias por rol | Reglas técnicas de Unity (`.meta`, escenas, prefabs) y equivalencias por rol |
+| `compilar` | UnrealBuildTool | Batchmode, tests EditMode/PlayMode, errores del `Editor.log` |
+| `estandares-codigo` | C++ de Unreal | C# de Unity |
+| `uso-mcp-editor` | MCP de Unreal | MCP para Unity |
+| `perfilado-rendimiento` | `stat unit`, CSV Profiler, Unreal Insights | Profiler, Frame Debugger, Memory Profiler |
+| `pase-iluminacion` | Lumen, sombras virtuales, post-proceso | URP/HDRP, lightmaps, probes, Volumes |
+| `checklist-release` | RunUAT, Shipping | Player Settings, IL2CPP, Build Profiles |
+| `migrar-blueprint-a-cpp` | Pasar Blueprints a C++ | — |
 
 ### Hooks y seguridad
 
@@ -282,9 +329,9 @@ activan o desactivan en `studio.config.json → hooks`.
 |---|---|---|
 | Al iniciar sesión | Da a Claude el contexto (rama, últimos commits, `docs/ESTADO.md`, resumen del tablero) y reindexa en segundo plano | `contexto_al_iniciar`, `indexar_en_segundo_plano` |
 | Al iniciar / cerrar sesión | Arranca el tablero y abre su ventana / los cierra al terminar la última sesión | `tablero_auto` |
-| Antes de editar | **Bloquea** editar binarios (`.uasset`, `.umap`…) y carpetas generadas; pide confirmación para `DefaultEngine.ini`, `.uproject` y `Build.cs` | `bloquear_binarios` |
-| Antes de un comando | **Bloquea** comandos destructivos: borrados recursivos de carpetas del proyecto, `git push --force`, `git reset --hard`, `git clean`, `git lfs prune`, reescribir historial… | `bash_seguro` |
-| Después de editar | Revisa el C++ (`.generated.h`, `GENERATED_BODY`, `new` con UObjects, punteros sin `UPROPERTY`, texto sin localizar, Tick) y valida los `.po` | `lint_cpp`, `validar_po` |
+| Antes de editar | **Bloquea** editar assets del motor como texto y carpetas generadas (Unreal: `.uasset`, `.umap`, `Binaries/`…; Unity: escenas, prefabs, `.asset`, `.meta`, `Library/`…); pide confirmación para la configuración global (`DefaultEngine.ini`, `.uproject`, `Packages/manifest.json`, `.asmdef`…) | `bloquear_binarios` |
+| Antes de un comando | **Bloquea** comandos destructivos: borrados recursivos de carpetas del proyecto, borrar `.meta` de Unity, `git push --force`, `git reset --hard`, `git clean`, `git lfs prune`, reescribir historial… | `bash_seguro` |
+| Después de editar | Revisa el código con las reglas del motor (Unreal: `.generated.h`, `GENERATED_BODY`, punteros sin `UPROPERTY`…; Unity: clase y archivo con el mismo nombre, `UnityEditor` fuera de `Editor/`, trabajo costoso en `Update`, texto sin localizar…) y valida los `.po` | `lint_codigo`, `validar_po` |
 
 Si un hook bloquea algo que de verdad hace falta, Claude te explica qué y por qué, y lo ejecutas tú.
 
@@ -292,23 +339,23 @@ Si un hook bloquea algo que de verdad hace falta, Claude te explica qué y por q
 
 Para que la IA no recorra el proyecto entero cada vez:
 
-- `indexar.py` recorre el C++ (clases, padres, `UFUNCTION`, `UPROPERTY`, delegados, `LOCTEXT`), los
-  assets de `Content/`, los mapas y los textos de los `.po`. Se lanza solo, en segundo plano, y guarda
-  el resultado en `.claude/indice/` (no se sube a git).
+- `indexar.py` recorre el código y los assets según el motor (Unreal: C++, `UFUNCTION`, `UPROPERTY`,
+  `Content/`; Unity: C#, campos serializados, eventos, ensamblados, `Assets/`) y los textos de los `.po`.
+  Se lanza solo, en segundo plano, y guarda el resultado en `.claude/indice/` (no se sube a git).
 - `buscar.py` encuentra cosas al instante:
   ```bash
   python .claude/skills/indice-proyecto/scripts/buscar.py Interact
-  python .claude/skills/indice-proyecto/scripts/buscar.py --hijos ACharacter
-  python .claude/skills/indice-proyecto/scripts/buscar.py --usa SM_Puerta
+  python .claude/skills/indice-proyecto/scripts/buscar.py --hijos MonoBehaviour
+  python .claude/skills/indice-proyecto/scripts/buscar.py --tipo Scene
   ```
-- `exportar_desde_editor.py` se ejecuta **dentro del editor** y añade la clase padre y las
+- Solo Unreal: `exportar_desde_editor.py` se ejecuta **dentro del editor** y añade la clase padre y las
   dependencias de cada Blueprint (lo que no se puede leer desde fuera de los `.uasset`).
 
 ### Memoria del proyecto
 
 | Archivo | Contenido |
 |---|---|
-| `CLAUDE.md` | Las reglas del estudio: quién decide, flujo de trabajo, reglas de Unreal |
+| `CLAUDE.md` | Las reglas del estudio: quién decide, flujo de trabajo, reglas técnicas comunes |
 | `docs/ESTADO.md` | Estado actual, sprint, bloqueos. Se carga al iniciar cada sesión |
 | `docs/tablero/` | Features, tickets, tareas e imágenes |
 | `docs/gdd/` | Documento de diseño (lo mantiene el Director) |
@@ -327,15 +374,17 @@ Todo lo propio de tu proyecto está en **`studio.config.json`** (lo rellena `/ad
 
 | Sección | Qué contiene |
 |---|---|
-| `proyecto` | Nombre, `.uproject`, módulo principal, versión del motor, plataformas |
-| `motor` | Ruta del motor, plataforma y configuración de compilación |
+| `proyecto` | Nombre, versión del motor, plataformas (en Unreal, también `.uproject` y módulo principal) |
+| `motor` | `id` del motor activo (`unreal`, `unity`…), ruta del editor y datos propios (configuración de compilación, render pipeline, paquetes…) |
 | `idiomas` | Idioma de origen, idiomas objetivo, idioma del Director, ruta de localización |
 | `rendimiento` | FPS objetivo y PC de referencia |
 | `equipo` | Personas del equipo y su rol |
 | `tablero` | `puerto` (8765), carpeta de `datos` (`docs/tablero`) y `abrir_ventana` (true/false) |
 | `hooks` | Interruptores de cada hook (ver [Hooks y seguridad](#hooks-y-seguridad)) |
-| `extensiones_binarias` | Extensiones que Claude nunca edita como texto |
+| `extensiones_binarias` | Extensiones que Claude nunca edita como texto (comunes + las del motor) |
 | `rutas_protegidas` / `rutas_con_aviso` | Carpetas bloqueadas y archivos que piden confirmación |
+
+Al activar un motor, sus listas de protección se combinan con las comunes **sin perder las que hayas añadido tú**.
 
 ---
 
@@ -345,8 +394,14 @@ Todo lo propio de tu proyecto está en **`studio.config.json`** (lo rellena `/ad
 - **Agentes** → `.claude/agents/*.md`. La `description` del encabezado decide cuándo Claude usa cada
   agente: escríbela clara. Puedes añadir agentes nuevos con el mismo formato.
 - **Skills** → `.claude/skills/<nombre>/SKILL.md` (más scripts si hacen falta).
-- **Proyecto sin C++** → desactiva `lint_cpp`; el programador te indicará cómo añadir el primer módulo.
-- **Otro MCP de Unreal** (de la comunidad) → cambia `.mcp.json`; el resto funciona igual.
+- **Sin revisión automática de código** → desactiva `lint_codigo`.
+- **Otro servidor MCP** para tu editor → cambia `.mcp.json`; el resto funciona igual.
+- **Añadir un motor nuevo** → crea `.claude/motores/<id>/` copiando la estructura de `unity/`:
+  - `motor.json`: protección de archivos, configuración por defecto, líneas de `.gitignore`/`.gitattributes`,
+    servidor MCP y lista de skills;
+  - `skills/`: al menos `motor`, `compilar`, `estandares-codigo` y `uso-mcp-editor`;
+  - `lint.py` e `indice.py` (opcionales): revisión de código e índice, con la misma interfaz que los de Unity;
+  - la detección del motor, en `.claude/motores/motor.py`.
 - **Otros idiomas** → `studio.config.json → idiomas`. Los agentes y la documentación están en español.
 
 ---
@@ -361,8 +416,10 @@ git pull
 python scripts/instalar.py "D:/Proyectos/MiJuego" --actualizar
 ```
 
-Solo se refrescan `.claude/agents`, `.claude/skills`, `.claude/hooks` y `herramientas/`. Tu
-configuración, tus documentos y tu tablero no se tocan, y se retiran los agentes de versiones anteriores de la plantilla.
+Se refrescan `.claude/agents`, `.claude/skills`, `.claude/hooks`, `.claude/motores` y `herramientas/`, y se
+vuelve a activar tu motor para traer sus skills nuevas. Tu configuración, tus documentos y tu tablero no
+se tocan, y se retiran los agentes y skills de versiones anteriores de la plantilla. Los proyectos de
+Unreal instalados con versiones antiguas de Forja se detectan y se pasan al perfil de Unreal solos.
 Si has personalizado un agente para un proyecto, ponle otro nombre de archivo para que no se sobrescriba.
 
 ---
@@ -371,12 +428,13 @@ Si has personalizado un agente para un proyecto, ponle otro nombre de archivo pa
 
 ```
 CLAUDE.md                     Reglas del estudio (lo lee Claude al empezar cada sesión)
-studio.config.json            Datos del proyecto, tablero e interruptores de hooks
-.mcp.json                     Conexión al MCP de Unreal (editor)
+studio.config.json            Motor, datos del proyecto, tablero e interruptores de hooks
+.mcp.json                     (al activar el motor) conexión al editor vía MCP
 .claude/
   settings.json               Permisos y hooks
-  agents/                     8 agentes por rol
-  skills/                     16 skills de Unreal y producción
+  agents/                     8 agentes por rol (sin nada de un motor concreto)
+  skills/                     Skills comunes + las del motor activo (se copian al activarlo)
+  motores/                    Perfiles de motor: motor.py (detectar/activar), unreal/, unity/…
   hooks/                      Scripts de los hooks (Python)
   indice/                     (generado) índice del proyecto — no se sube a git
   tablero-runtime/            (generado) estado del servidor del tablero — no se sube a git
@@ -408,10 +466,18 @@ En Windows el comando puede ser `py`. Reinstala con `--python py` o cambia `pyth
 Algunos cierres (por ejemplo, si se cierra la app de golpe) no avisan del fin de sesión. Ciérralo con
 `python herramientas/tablero/servidor.py parar --forzar`.
 
-**El MCP de Unreal no responde.**
-El editor tiene que estar abierto con el plugin activo, y la URL de `.mcp.json` tiene que coincidir con
-la del plugin. El MCP ejecuta en el hilo del juego: **nunca dos agentes usando el editor a la vez**
-(la plantilla ya lo respeta).
+**El MCP del editor no responde.**
+El editor tiene que estar abierto con el servidor MCP activo, y la URL de `.mcp.json` tiene que coincidir
+con la del servidor. El MCP trabaja en el hilo principal del editor: **nunca dos agentes usando el editor
+a la vez** (la plantilla ya lo respeta).
+
+**No se ha detectado el motor, o se ha detectado el que no es.**
+Mira qué ve Forja con `python .claude/motores/motor.py detectar` y actívalo a mano con
+`python .claude/motores/motor.py activar unity` (o `unreal`).
+
+**Unity: «another Unity instance is running» al compilar.**
+Unity no deja abrir en batchmode un proyecto que ya está abierto en el editor. Con el editor abierto,
+`compilar` lee los errores del `Editor.log`; para tests o builds por línea de comandos, cierra el editor.
 
 **Claude dice que un hook le ha bloqueado.**
 Es intencionado: editar binarios o lanzar comandos destructivos está prohibido para la IA. Si la acción
@@ -434,6 +500,8 @@ Las mejoras son bienvenidas: agentes, skills, hooks, el tablero o la documentaci
 3. Mantén el español como idioma de agentes, skills y documentación, y los scripts en Python sin
    dependencias externas.
 4. Si cambias el instalador, pruébalo con `--dry-run` sobre un proyecto vacío y sobre uno existente.
+5. **Perfiles de Godot y web**: son las contribuciones más útiles ahora mismo. Sigue la estructura de
+   `.claude/motores/unity/` (ver [Personalizar](#personalizar)).
 
 ---
 
@@ -441,5 +509,6 @@ Las mejoras son bienvenidas: agentes, skills, hooks, el tablero o la documentaci
 
 [MIT](LICENSE). Puedes usar, modificar y distribuir Forja, también en proyectos comerciales.
 
-Forja es un proyecto independiente. No está afiliado a Epic Games ni a Anthropic.
-Unreal Engine es una marca de Epic Games, Inc.; Claude y Claude Code son marcas de Anthropic.
+Forja es un proyecto independiente. No está afiliado a Epic Games, Unity Technologies, la Godot Foundation
+ni Anthropic. Unreal Engine es una marca de Epic Games, Inc.; Unity es una marca de Unity Technologies;
+Claude y Claude Code son marcas de Anthropic.

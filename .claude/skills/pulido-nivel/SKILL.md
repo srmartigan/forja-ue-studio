@@ -1,12 +1,13 @@
 ---
 name: pulido-nivel
-description: Checklist y proceso para el pase de pulido final de un nivel de Unreal (flujo, ritmo, colisiones, triggers, guardado, audio, texto, rendimiento). Usar cuando se hable de pulir, cerrar o revisar un nivel para la versión final.
+description: Checklist y proceso para el pase de pulido final de un nivel o escena (flujo, ritmo, colisiones, triggers, guardado, audio, texto, rendimiento). Usar cuando se hable de pulir, cerrar o revisar un nivel para la versión final.
 ---
 
 # Pulido de nivel
 
 Ficha por nivel en `docs/niveles/<nombre-nivel>.md` (copiar `docs/niveles/_plantilla.md`).
-Trabajar con MCP **en serie**: un agente usando el editor a la vez.
+Trabajar con el editor (MCP) **en serie**: un agente usando el editor a la vez. Los nombres concretos de
+cada herramienta del motor (límite de caída, navegación, streaming…) están en la skill `motor`.
 
 ## Orden recomendado
 1. Lore y objetivos del nivel claros (con `diseno-juego`).
@@ -21,14 +22,14 @@ Trabajar con MCP **en serie**: un agente usando el editor a la vez.
 - [ ] Duración del nivel dentro de lo previsto en el GDD
 
 ### Técnico
-- [ ] Sin huecos para salir del mapa; `KillZ` correcto; volúmenes de bloqueo donde haga falta
+- [ ] Sin huecos para salir del mapa; límite de caída correcto; bloqueos invisibles donde haga falta
 - [ ] El jugador no se queda atascado en geometría (probar esquinas, escaleras, puertas)
-- [ ] NavMesh correcto para IA (`P` en el editor para verlo)
+- [ ] Navegación de la IA (NavMesh) correcta en todo el nivel
 - [ ] Triggers: se disparan una vez (o las que toque), también al cargar partida
 - [ ] Checkpoints / guardado: cargar desde cada uno funciona y restaura el estado
 - [ ] Puertas, llaves, puzles: no se pueden romper con secuencias inesperadas
-- [ ] Sin errores ni avisos en el log al cargar y jugar el nivel
-- [ ] Streaming / World Partition: sin huecos visibles ni tirones al cargar zonas
+- [ ] Sin errores ni avisos en el log/consola al cargar y jugar el nivel
+- [ ] Carga por zonas (streaming): sin huecos visibles ni tirones al cargar
 
 ### Visual y audio
 - [ ] Sin texturas por defecto, mallas sin material ni z-fighting visible
@@ -37,7 +38,7 @@ Trabajar con MCP **en serie**: un agente usando el editor a la vez.
 - [ ] Efectos de interacción con feedback visual y sonoro
 
 ### Texto
-- [ ] Todos los textos del nivel en `FText` localizable y traducidos
+- [ ] Todos los textos del nivel localizables (sistema del motor) y traducidos
 - [ ] Coherentes con la biblia de lore
 
 ### Rendimiento
