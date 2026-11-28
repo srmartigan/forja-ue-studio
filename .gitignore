@@ -1,0 +1,30 @@
+# --- Unreal Engine: carpetas generadas ---
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+# --- IDEs ---
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# --- Claude: configuración personal (no se comparte) ---
+CLAUDE.local.md
+.claude/indice/
+.claude/settings.local.json
+.claude/tablero-runtime/
+
+# --- Sistema ---
+.DS_Store
+Thumbs.db
+__pycache__/

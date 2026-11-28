@@ -1,0 +1,445 @@
+# Forja · Estudio de videojuegos con IA para Unreal Engine
+
+**Forja** es una plantilla que convierte [Claude Code](https://claude.com/claude-code) en un
+**estudio de desarrollo de videojuegos para Unreal Engine 5**: un equipo de agentes especializados
+(Game Designer, programador, artistas, Level Designer, sonido, localización, marketing), un
+**tablero tipo Trello** con features y tickets, **reuniones de equipo** para planificar cada feature,
+skills de Unreal, hooks de seguridad y una memoria del proyecto que se mantiene sola.
+
+Está pensada para estudios indie pequeños (de 1 a 5 personas) en los que **una persona es el Director
+del proyecto**: el humano decide (diseño, historia, alcance, estilo) y el equipo de IA propone, ejecuta
+y documenta. Sirve para proyectos **nuevos** y para proyectos **ya empezados**.
+
+> Todo está en **español**: agentes, skills, documentación y la forma de hablar con el Director.
+
+---
+
+## Índice
+
+1. [Qué incluye](#qué-incluye)
+2. [Cómo funciona](#cómo-funciona)
+3. [Requisitos](#requisitos)
+4. [Instalación](#instalación)
+5. [Primer uso](#primer-uso)
+6. [Guía de uso](#guía-de-uso)
+   - [Hablar con el estudio](#hablar-con-el-estudio)
+   - [El equipo de agentes](#el-equipo-de-agentes)
+   - [El tablero](#el-tablero)
+   - [Reuniones de feature](#reuniones-de-feature)
+   - [Skills](#skills)
+   - [Hooks y seguridad](#hooks-y-seguridad)
+   - [Índice del proyecto](#índice-del-proyecto)
+   - [Memoria del proyecto](#memoria-del-proyecto)
+7. [Configuración](#configuración)
+8. [Personalizar](#personalizar)
+9. [Actualizar la plantilla en tus proyectos](#actualizar-la-plantilla-en-tus-proyectos)
+10. [Estructura de carpetas](#estructura-de-carpetas)
+11. [Solución de problemas](#solución-de-problemas)
+12. [Contribuir](#contribuir)
+13. [Licencia](#licencia)
+
+---
+
+## Qué incluye
+
+- **8 agentes por rol**, con reglas de trabajo y límites claros (qué pueden hacer solos y qué necesita
+  tu aprobación).
+- **Tablero tipo Trello local** (sin servicios externos): features, tickets con columnas, prioridades,
+  agente asignado, criterio de "hecho", **checklist de tareas** con progreso (3/10) e **imágenes**
+  adjuntas. Se abre solo al iniciar Claude Code y se cierra al terminar.
+- **Reuniones de feature**: los agentes implicados proponen en paralelo alcance, riesgos y tickets;
+  Claude lo junta en un plan y tú lo apruebas antes de que se cree nada.
+- **16 skills** de Unreal y de producción: compilar, estándar C++, migrar Blueprints a C++, perfilado,
+  iluminación, pulido de niveles, localización, lore, bugs, release…
+- **Hooks de seguridad**: impiden editar binarios (`.uasset`, `.umap`…), bloquean comandos
+  destructivos y revisan el C++ y las traducciones después de cada edición.
+- **Índice del proyecto** en segundo plano (clases, funciones, assets, Blueprints, textos) para que la
+  IA encuentre las cosas sin recorrer todo el proyecto.
+- **Documentación viva** en `docs/`: estado, GDD, lore, glosario, niveles, rendimiento, decisiones.
+- **Instalador** que añade la plantilla a un proyecto existente **sin borrar ni pisar nada**.
+
+---
+
+## Cómo funciona
+
+```
+        Tú (Director)                         decides: diseño, historia, alcance, prioridades
+             │
+             ▼
+   Claude Code (jefe de producción)           coordina, reparte el trabajo y te informa
+             │
+   ┌─────────┼─────────────┬───────────────┬──────────────┬─────────────┐
+ diseno-   programador   artista-3d    artista-tecnico  diseno-     sonido · localizacion
+  juego                                                  niveles      · marketing
+             │
+             ▼
+   Tablero (docs/tablero/)  ◄──►  Proyecto de Unreal (archivos + editor vía MCP)
+```
+
+**El flujo de trabajo** gira en torno a features:
+
+1. **Feature** — creas una feature en el tablero («Inventario», «Combate cuerpo a cuerpo»…).
+2. **Reunión** — pulsas «Pedir reunión al equipo» o escribes `haz la reunión de F-003`. Cada agente
+   implicado propone, desde su área, qué hay que hacer, qué necesita que decidas, riesgos y tickets.
+3. **Plan aprobado** — Claude junta las propuestas en un plan con las decisiones que te tocan (con
+   opciones y una recomendación). Tú decides; entonces se escriben el plan, el acta y los tickets.
+4. **Desarrollo** — ticket a ticket (Por hacer → En curso → Revisión → Hecho), en una rama
+   `feature/<nombre>`, compilando y verificando. Un ticket solo pasa a Hecho si cumple su criterio.
+
+---
+
+## Requisitos
+
+| Necesitas | Para qué | Notas |
+|---|---|---|
+| [Claude Code](https://claude.com/claude-code) | Todo | CLI, app de escritorio o extensión de IDE |
+| **Python 3.10 o superior** en el PATH | Hooks, tablero, índice, scripts | Sin dependencias externas. En Windows comprueba si el comando es `python` o `py` |
+| **Git** y **Git LFS** | Versionar el proyecto y los binarios | `git lfs install`. Si usas Perforce, ignora `.gitattributes` |
+| **Unreal Engine 5** | Tu juego | Probado con la estructura de UE 5.x |
+| Plugin **Unreal MCP** en el editor | Que los agentes trabajen dentro del editor (niveles, Blueprints, luces…) | Recomendado. Sin él, los agentes trabajan solo con archivos y te dan instrucciones paso a paso |
+| *Python Editor Script Plugin* | Exportar Blueprints al índice | Opcional |
+| Microsoft Edge o Google Chrome | Abrir el tablero en su propia ventana | Opcional: si no hay, se abre en el navegador predeterminado |
+| MCP de Blender o Mixar | Que `artista-3d` modele y texture | Opcional |
+
+---
+
+## Instalación
+
+### Opción A — Proyecto nuevo
+
+1. En GitHub, pulsa **Use this template → Create a new repository** (o clona este repositorio).
+2. Clona tu repositorio nuevo y crea el proyecto de Unreal **dentro** de esa carpeta
+   (o copia dentro un proyecto que ya tengas).
+3. Sigue con [Primer uso](#primer-uso).
+
+### Opción B — Proyecto ya empezado (recomendado para juegos en marcha)
+
+Clona Forja en cualquier carpeta y ejecuta el instalador apuntando a tu proyecto:
+
+```bash
+git clone https://github.com/<usuario>/forja-ue-studio.git
+cd forja-ue-studio
+
+# 1. Ver qué haría, sin tocar nada
+python scripts/instalar.py "D:/Proyectos/MiJuego" --dry-run
+
+# 2. Instalar
+python scripts/instalar.py "D:/Proyectos/MiJuego"
+
+# En Windows, si tu comando de Python es "py":
+py scripts/instalar.py "D:/Proyectos/MiJuego" --python py
+```
+
+| Opción | Qué hace |
+|---|---|
+| `--dry-run` | Muestra lo que haría, sin escribir nada |
+| `--python py` | Comando de Python que usarán los hooks (`python`, `py` o `python3`) |
+| `--actualizar` | Refresca agentes, skills, hooks y el tablero con la última versión de la plantilla |
+
+**El instalador nunca borra nada de tu proyecto:**
+
+- Detecta el `.uproject`, la versión del motor, el módulo principal y los idiomas, y crea `studio.config.json`.
+- Si ya tienes un `CLAUDE.md`, deja `CLAUDE.plantilla.md` al lado para que los fusiones (a mano o pidiéndoselo a Claude).
+- Fusiona `.claude/settings.json`, `.mcp.json`, `.gitignore` y `.gitattributes` sin pisar lo tuyo.
+- Solo crea los documentos de `docs/` que falten. El tablero empieza vacío.
+
+---
+
+## Primer uso
+
+1. **Abre el editor de Unreal** con el plugin Unreal MCP activo.
+   `.mcp.json` apunta a `http://127.0.0.1:8000/mcp`. Si tu plugin usa otro puerto o URL, cámbialo ahí
+   (con el plugin de Epic, el comando de consola `ModelContextProtocol.GenerateClientConfig` genera la configuración).
+2. **Abre Claude Code en la carpeta del proyecto** (`claude` en la terminal o la app de escritorio).
+   Acepta el servidor MCP del proyecto y los hooks cuando te lo pregunte.
+   - Al iniciar, se abrirá **el tablero** en una ventana propia (`http://localhost:8765`).
+3. Escribe **`/adaptar-plantilla`**. Claude:
+   - detecta el proyecto y te pregunta lo que no pueda saber (género, tono, plataformas, FPS objetivo, idiomas);
+   - rellena `studio.config.json`, la sección 8 de `CLAUDE.md` y `docs/ESTADO.md`;
+   - genera el índice del proyecto y comprueba que el tablero arranca;
+   - te propone un primer sprint.
+4. Crea tu primera feature en el tablero y pide la reunión: `haz la reunión de F-001`.
+
+---
+
+## Guía de uso
+
+### Hablar con el estudio
+
+Habla con Claude como con tu jefe de producción. Él decide qué agente hace cada cosa. Ejemplos:
+
+| Quieres… | Escribe algo como… |
+|---|---|
+| Saber qué hacer | «¿Qué hacemos ahora?» · «¿Cómo vamos?» |
+| Planificar una feature | «Haz la reunión de F-004» |
+| Trabajar un ticket | «Empieza el T-0012» · «Sigue con lo que estaba en curso» |
+| Arreglar un bug | «Este es el log del crash: [pegar]. Regístralo y busca la causa» |
+| Rendimiento | «El nivel del sótano va a 40 FPS. Encuentra por qué» |
+| Migrar Blueprints | «Audita los Blueprints y dime cuáles merece la pena pasar a C++» |
+| Historia | «Revisa la coherencia del lore entre todos los niveles» |
+| Traducción | «Revisa la traducción al inglés de los menús; explícame cada cambio» |
+| Niveles | «Pase de pulido del nivel 3» · «Pase de iluminación del pasillo principal» |
+| Buscar | «¿Qué Blueprints heredan de BP_InteractableBase?» |
+| Marketing | «Prepara la página de Steam y un plan para el Next Fest» |
+| Publicar | «Prepara la build de la demo» |
+
+También puedes pedir un agente concreto: «que el artista técnico revise los materiales del nivel 2».
+
+### El equipo de agentes
+
+| Agente | Rol | Qué hace |
+|---|---|---|
+| `diseno-juego` | **Game Designer** | Mecánicas, reglas, números y equilibrio (DataTables), prototipos, diseño narrativo y lore, planificación de sprints e informes de estado |
+| `programador` | **Programador** | C++ de gameplay (IA, UI, físicas, guardado, red), clases base para Blueprints, migración Blueprint → C++, QA de bugs y revisión de código (en modo solo lectura) |
+| `artista-3d` | **Artista 3D** | Modelado y texturas (con Blender/Mixar vía MCP o encargos paso a paso), preparación de assets para el motor, presupuestos de polígonos y memoria |
+| `artista-tecnico` | **Technical Artist** | Materiales y shaders, VFX con Niagara, iluminación (Lumen, sombras, post-proceso), herramientas de pipeline y todo el rendimiento (medir antes y después) |
+| `diseno-niveles` | **Level Designer** | Blockout, layout, colocación de enemigos y secretos, ritmo, guía de la mirada, playtest y pulido final |
+| `sonido` | **Diseño de sonido** | SFX, música, ambientes y voces; MetaSounds, Sound Classes, atenuación, concurrencia y mezcla |
+| `localizacion` | **Localización** | Traducciones (por defecto EN ⇄ ES), glosario, texto sin localizar, marcadores y longitud en UI. Explica cada cambio en español |
+| `marketing` | **Marketing y comunidad** | Posicionamiento, página de tienda, plan de lanzamiento, guion de tráiler, press kit, redes. **Solo borradores: nunca publica ni envía nada** |
+
+**Qué necesita siempre tu aprobación** (definido en `CLAUDE.md`):
+cambios de canon o de diseño jugable, borrar o renombrar assets, clases o Blueprints, migraciones
+grandes, cambios globales en `Config/*.ini` y cualquier cosa irreversible (`git push`, reescribir historial).
+Para lo demás (bugs obvios, revisar textos, perfilar, documentar) el equipo trabaja y te informa al terminar.
+
+### El tablero
+
+El tablero es una página web local servida por `herramientas/tablero/servidor.py`. Los datos son
+**archivos del repositorio** en `docs/tablero/`, así que se versionan con git y los agentes los leen.
+
+**Abrir y cerrar**
+- Se abre **solo** al iniciar Claude Code en el proyecto (servidor en `http://localhost:8765` y una
+  ventana propia de Edge/Chrome) y se cierra al terminar la **última** sesión abierta.
+- A mano:
+  ```bash
+  python herramientas/tablero/servidor.py servir            # en primer plano (Ctrl+C para parar)
+  python herramientas/tablero/servidor.py estado            # ¿está en marcha?
+  python herramientas/tablero/servidor.py resumen           # resumen en texto
+  python herramientas/tablero/servidor.py parar --forzar    # cerrarlo
+  ```
+
+**Vista Tickets** — columnas **Backlog · Por hacer · En curso · Revisión · Hecho**.
+- Arrastra las tarjetas entre columnas. Filtra por feature, por agente o buscando texto.
+- **+ Añadir ticket** al pie de cada columna. Pulsa una tarjeta para abrir su ficha:
+  columna, feature, agente, prioridad, tipo, descripción, **criterio de hecho** y notas del agente.
+- **Tareas (checklist)**: añade tareas con Enter, márcalas, edítalas pulsando el texto o quítalas con ×.
+  La tarjeta muestra el avance (**3/10** y una barra) y la ficha el porcentaje.
+- **Imágenes**: «Subir imágenes», **arrastra** archivos a la ficha o **pega una captura con Ctrl+V**.
+  La primera imagen es la portada de la tarjeta. Pulsa una miniatura para verla en grande.
+  PNG, JPG, GIF o WebP de hasta 20 MB.
+
+**Vista Features** — columnas **Idea · Reunión pedida · Planificada · En desarrollo · Hecha**.
+- Cada feature muestra cuántos de sus tickets están hechos.
+- Su ficha guarda el **objetivo**, el **plan** del equipo, el **acta** de la reunión y la lista de tickets.
+- **Pedir reunión al equipo** la mueve a «Reunión pedida»: Claude lo ve al iniciar la sesión.
+
+**Claude y el tablero**: al iniciar cada sesión, Claude recibe un resumen (reuniones pedidas, tickets
+en curso, por hacer y su avance). Mientras trabaja mueve los tickets, marca tareas y deja notas.
+Lo que hagas en el tablero le llega a él y lo que haga él aparece en el tablero en un par de segundos.
+
+### Reuniones de feature
+
+1. Claude lee la feature, el estado del proyecto, el GDD, el lore y lo que ya existe en el código.
+2. Si el objetivo es ambiguo, te hace 1-3 preguntas antes de empezar.
+3. Convoca **en paralelo** solo a los agentes que la feature toca. En la reunión nadie modifica
+   archivos ni usa el editor.
+4. Te presenta un plan: **alcance** (y lo que queda fuera), **decisiones que necesitas tomar** con
+   opciones y recomendación, **riesgos**, **fases de trabajo** y **tickets** con agente, prioridad,
+   tamaño, dependencias y criterio de hecho.
+5. Cuando lo apruebas (o cambias lo que quieras), escribe el plan, el acta y los tickets en el tablero,
+   guarda las decisiones de diseño en `docs/decisiones/` y actualiza `docs/ESTADO.md`.
+
+### Skills
+
+Las skills son procedimientos que Claude sigue solo cuando hacen falta. También puedes invocarlas con `/nombre`.
+
+| Skill | Para qué |
+|---|---|
+| `adaptar-plantilla` | Configurar la plantilla para tu proyecto (primer uso) |
+| `tablero-tickets` | Leer y actualizar el tablero |
+| `reunion-feature` | Reunir al equipo para planificar una feature |
+| `planificar-sprint` | Backlog priorizado, sprint e informes de estado |
+| `indice-proyecto` | Buscar clases, funciones, assets, Blueprints y textos |
+| `ue-compilar` | Compilar con UnrealBuildTool y resumir los errores |
+| `estandares-cpp-ue` | Estándar de código C++ del estudio |
+| `uso-mcp-unreal` | Reglas para usar el editor vía MCP con seguridad |
+| `migrar-blueprint-a-cpp` | Auditar Blueprints y migrar su lógica sin cambiar el comportamiento |
+| `perfilado-rendimiento` | `stat unit`, CSV Profiler, Unreal Insights, memreport |
+| `pase-iluminacion` | Atmósfera, legibilidad y coste de la iluminación |
+| `pulido-nivel` | Checklist de nivel terminado |
+| `revision-traduccion` | Revisar `.po` y String Tables, marcadores y texto sin localizar |
+| `biblia-lore` | Mantener la biblia de lore y su coherencia |
+| `reportar-bug` | Registrar, clasificar (S1–S4), investigar y verificar bugs |
+| `checklist-release` | Preparar una build de demo o de lanzamiento |
+
+### Hooks y seguridad
+
+Los hooks son scripts que Claude Code ejecuta automáticamente. Están en `.claude/hooks/` y se
+activan o desactivan en `studio.config.json → hooks`.
+
+| Cuándo | Qué hace | Interruptor |
+|---|---|---|
+| Al iniciar sesión | Da a Claude el contexto (rama, últimos commits, `docs/ESTADO.md`, resumen del tablero) y reindexa en segundo plano | `contexto_al_iniciar`, `indexar_en_segundo_plano` |
+| Al iniciar / cerrar sesión | Arranca el tablero y abre su ventana / los cierra al terminar la última sesión | `tablero_auto` |
+| Antes de editar | **Bloquea** editar binarios (`.uasset`, `.umap`…) y carpetas generadas; pide confirmación para `DefaultEngine.ini`, `.uproject` y `Build.cs` | `bloquear_binarios` |
+| Antes de un comando | **Bloquea** comandos destructivos: borrados recursivos de carpetas del proyecto, `git push --force`, `git reset --hard`, `git clean`, `git lfs prune`, reescribir historial… | `bash_seguro` |
+| Después de editar | Revisa el C++ (`.generated.h`, `GENERATED_BODY`, `new` con UObjects, punteros sin `UPROPERTY`, texto sin localizar, Tick) y valida los `.po` | `lint_cpp`, `validar_po` |
+
+Si un hook bloquea algo que de verdad hace falta, Claude te explica qué y por qué, y lo ejecutas tú.
+
+### Índice del proyecto
+
+Para que la IA no recorra el proyecto entero cada vez:
+
+- `indexar.py` recorre el C++ (clases, padres, `UFUNCTION`, `UPROPERTY`, delegados, `LOCTEXT`), los
+  assets de `Content/`, los mapas y los textos de los `.po`. Se lanza solo, en segundo plano, y guarda
+  el resultado en `.claude/indice/` (no se sube a git).
+- `buscar.py` encuentra cosas al instante:
+  ```bash
+  python .claude/skills/indice-proyecto/scripts/buscar.py Interact
+  python .claude/skills/indice-proyecto/scripts/buscar.py --hijos ACharacter
+  python .claude/skills/indice-proyecto/scripts/buscar.py --usa SM_Puerta
+  ```
+- `exportar_desde_editor.py` se ejecuta **dentro del editor** y añade la clase padre y las
+  dependencias de cada Blueprint (lo que no se puede leer desde fuera de los `.uasset`).
+
+### Memoria del proyecto
+
+| Archivo | Contenido |
+|---|---|
+| `CLAUDE.md` | Las reglas del estudio: quién decide, flujo de trabajo, reglas de Unreal |
+| `docs/ESTADO.md` | Estado actual, sprint, bloqueos. Se carga al iniciar cada sesión |
+| `docs/tablero/` | Features, tickets, tareas e imágenes |
+| `docs/gdd/` | Documento de diseño (lo mantiene el Director) |
+| `docs/lore/` | Biblia de lore: canon, personajes, cronología, revelaciones, preguntas abiertas |
+| `docs/decisiones/` | Decisiones importantes, una por archivo (formato ADR) |
+| `docs/localizacion/glosario.md` | Términos fijos y cómo se traducen |
+| `docs/niveles/` | Ficha y checklist de pulido por nivel |
+| `docs/rendimiento/presupuestos.md` | FPS objetivo, ms por hilo, memoria |
+| `docs/bugs/` | Bugs, si no usas GitHub Issues |
+
+---
+
+## Configuración
+
+Todo lo propio de tu proyecto está en **`studio.config.json`** (lo rellena `/adaptar-plantilla`):
+
+| Sección | Qué contiene |
+|---|---|
+| `proyecto` | Nombre, `.uproject`, módulo principal, versión del motor, plataformas |
+| `motor` | Ruta del motor, plataforma y configuración de compilación |
+| `idiomas` | Idioma de origen, idiomas objetivo, idioma del Director, ruta de localización |
+| `rendimiento` | FPS objetivo y PC de referencia |
+| `equipo` | Personas del equipo y su rol |
+| `tablero` | `puerto` (8765), carpeta de `datos` (`docs/tablero`) y `abrir_ventana` (true/false) |
+| `hooks` | Interruptores de cada hook (ver [Hooks y seguridad](#hooks-y-seguridad)) |
+| `extensiones_binarias` | Extensiones que Claude nunca edita como texto |
+| `rutas_protegidas` / `rutas_con_aviso` | Carpetas bloqueadas y archivos que piden confirmación |
+
+---
+
+## Personalizar
+
+- **Reglas y tono del estudio** → `CLAUDE.md`. Lo personal y no compartido, en `CLAUDE.local.md` (ignorado por git).
+- **Agentes** → `.claude/agents/*.md`. La `description` del encabezado decide cuándo Claude usa cada
+  agente: escríbela clara. Puedes añadir agentes nuevos con el mismo formato.
+- **Skills** → `.claude/skills/<nombre>/SKILL.md` (más scripts si hacen falta).
+- **Proyecto sin C++** → desactiva `lint_cpp`; el programador te indicará cómo añadir el primer módulo.
+- **Otro MCP de Unreal** (de la comunidad) → cambia `.mcp.json`; el resto funciona igual.
+- **Otros idiomas** → `studio.config.json → idiomas`. Los agentes y la documentación están en español.
+
+---
+
+## Actualizar la plantilla en tus proyectos
+
+Cuando haya una versión nueva de Forja:
+
+```bash
+cd forja-ue-studio
+git pull
+python scripts/instalar.py "D:/Proyectos/MiJuego" --actualizar
+```
+
+Solo se refrescan `.claude/agents`, `.claude/skills`, `.claude/hooks` y `herramientas/`. Tu
+configuración, tus documentos y tu tablero no se tocan, y se retiran los agentes de versiones anteriores de la plantilla.
+Si has personalizado un agente para un proyecto, ponle otro nombre de archivo para que no se sobrescriba.
+
+---
+
+## Estructura de carpetas
+
+```
+CLAUDE.md                     Reglas del estudio (lo lee Claude al empezar cada sesión)
+studio.config.json            Datos del proyecto, tablero e interruptores de hooks
+.mcp.json                     Conexión al MCP de Unreal (editor)
+.claude/
+  settings.json               Permisos y hooks
+  agents/                     8 agentes por rol
+  skills/                     16 skills de Unreal y producción
+  hooks/                      Scripts de los hooks (Python)
+  indice/                     (generado) índice del proyecto — no se sube a git
+  tablero-runtime/            (generado) estado del servidor del tablero — no se sube a git
+herramientas/tablero/         Tablero: página (tablero.html) y servidor (servidor.py)
+docs/
+  ESTADO.md                   Estado del proyecto
+  tablero/                    Features, tickets e imágenes
+  gdd/ lore/ localizacion/ niveles/ rendimiento/ decisiones/ bugs/
+.github/                      Plantillas de bug y de pull request para tu juego
+scripts/instalar.py           Instala o actualiza la plantilla en cualquier proyecto
+```
+
+---
+
+## Solución de problemas
+
+**Los hooks no se ejecutan o fallan con «python no encontrado».**
+En Windows el comando puede ser `py`. Reinstala con `--python py` o cambia `python` por `py` en
+`.claude/settings.json`. Comprueba la versión con `python --version` (3.10 o superior).
+
+**El tablero no se abre al iniciar Claude Code.**
+- Comprueba `studio.config.json → hooks.tablero_auto` (debe ser `true`) y que aceptaste los hooks del proyecto.
+- Mira el estado: `python herramientas/tablero/servidor.py estado`.
+- Si el puerto 8765 está ocupado, cambia `tablero.puerto` (el servidor también prueba los 9 siguientes).
+- Errores del servidor: `.claude/tablero-runtime/servidor.log`.
+- Si no quieres la ventana automática, pon `tablero.abrir_ventana` a `false` y abre `http://localhost:8765` cuando quieras.
+
+**El servidor del tablero se queda abierto al cerrar Claude Code.**
+Algunos cierres (por ejemplo, si se cierra la app de golpe) no avisan del fin de sesión. Ciérralo con
+`python herramientas/tablero/servidor.py parar --forzar`.
+
+**El MCP de Unreal no responde.**
+El editor tiene que estar abierto con el plugin activo, y la URL de `.mcp.json` tiene que coincidir con
+la del plugin. El MCP ejecuta en el hilo del juego: **nunca dos agentes usando el editor a la vez**
+(la plantilla ya lo respeta).
+
+**Claude dice que un hook le ha bloqueado.**
+Es intencionado: editar binarios o lanzar comandos destructivos está prohibido para la IA. Si la acción
+es necesaria, Claude te explica qué hace el comando y lo ejecutas tú.
+
+**Las imágenes del tablero no se suben a GitHub.**
+Necesitan Git LFS: `git lfs install` una vez por equipo.
+
+**Uso Perforce en vez de Git.**
+Ignora `.gitattributes` y la sección de git de `CLAUDE.md`; todo lo demás funciona igual.
+
+---
+
+## Contribuir
+
+Las mejoras son bienvenidas: agentes, skills, hooks, el tablero o la documentación.
+
+1. Abre un *issue* explicando el problema o la idea.
+2. Haz un *fork*, crea una rama (`feature/...` o `fix/...`) y envía un *pull request*.
+3. Mantén el español como idioma de agentes, skills y documentación, y los scripts en Python sin
+   dependencias externas.
+4. Si cambias el instalador, pruébalo con `--dry-run` sobre un proyecto vacío y sobre uno existente.
+
+---
+
+## Licencia
+
+[MIT](LICENSE). Puedes usar, modificar y distribuir Forja, también en proyectos comerciales.
+
+Forja es un proyecto independiente. No está afiliado a Epic Games ni a Anthropic.
+Unreal Engine es una marca de Epic Games, Inc.; Claude y Claude Code son marcas de Anthropic.

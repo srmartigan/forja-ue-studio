@@ -1,0 +1,53 @@
+{
+  "proyecto": {
+    "nombre": "MiJuego",
+    "uproject": "MiJuego.uproject",
+    "modulo_principal": "MiJuego",
+    "version_motor": "5.9",
+    "plataformas": ["Win64"]
+  },
+  "motor": {
+    "ruta": "C:/Program Files/Epic Games/UE_5.9",
+    "plataforma_build": "Win64",
+    "configuracion_build": "Development"
+  },
+  "idiomas": {
+    "origen": "en",
+    "objetivo": ["es"],
+    "idioma_del_director": "es",
+    "ruta_localizacion": "Content/Localization/Game"
+  },
+  "rendimiento": {
+    "fps_objetivo": 60,
+    "plataforma_referencia": "PC gama media (RTX 3060 / 16 GB RAM)"
+  },
+  "equipo": [
+    { "nombre": "Director", "rol": "Director del proyecto y Diseñador Principal" }
+  ],
+  "tablero": {
+    "puerto": 8765,
+    "datos": "docs/tablero",
+    "abrir_ventana": true
+  },
+  "hooks": {
+    "bloquear_binarios": true,
+    "bash_seguro": true,
+    "lint_cpp": true,
+    "validar_po": true,
+    "contexto_al_iniciar": true,
+    "indexar_en_segundo_plano": true,
+    "tablero_auto": true
+  },
+  "extensiones_binarias": [
+    ".uasset", ".umap", ".ubulk", ".uexp", ".upk", ".utoc", ".ucas", ".pak",
+    ".fbx", ".png", ".jpg", ".jpeg", ".tga", ".exr", ".hdr", ".psd",
+    ".wav", ".mp3", ".ogg", ".bank", ".mp4", ".dll", ".exe", ".pdb", ".locres"
+  ],
+  "rutas_protegidas": [
+    "Binaries/", "Intermediate/", "Saved/", "DerivedDataCache/",
+    "Plugins/*/Binaries/", "Plugins/*/Intermediate/", ".git/"
+  ],
+  "rutas_con_aviso": [
+    "Config/DefaultEngine.ini", "Config/DefaultGame.ini", "*.uproject", "Source/*/*.Build.cs"
+  ]
+}

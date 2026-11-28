@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero del estudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: tablero a pantalla completa sobre fondo de "plano" (blockout), listas en columnas con scroll horizontal propio */
+:root {
+  --board: #1f3a5f;
+  --board-line: rgba(255,255,255,.06);
+  --on-board: #f4f7fb;
+  --on-board-muted: rgba(244,247,251,.72);
+  --list: #e9edf2;
+  --card: #ffffff;
+  --fg: #1b2430;
+  --muted: #5b6675;
+  --line: #d3d9e1;
+  --accent: #f2a93b;
+  --accent-fg: #2a1a00;
+  --focus: #f2a93b;
+  --danger: #c0392b;
+  --ok: #2e8a57;
+  --ok-fg: #ffffff;
+  --p-alta: #d64545;
+  --p-media: #d98a1c;
+  --p-baja: #7b8794;
+  --overlay: rgba(10,18,30,.55);
+  --shadow: 0 1px 0 rgba(9,30,66,.18);
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --board: #0f1b2b; --board-line: rgba(255,255,255,.045); --on-board: #e8edf4; --on-board-muted: rgba(232,237,244,.66);
+  --list: #182332; --card: #223044; --fg: #e6ebf2; --muted: #9aa6b6; --line: #33425a;
+  --accent: #f2b04d; --accent-fg: #241600; --focus: #f2b04d; --danger: #ef6b5b; --ok: #4cc38a; --ok-fg: #08281a;
+  --p-alta: #ef6b6b; --p-media: #e9a23b; --p-baja: #8d99a8; --overlay: rgba(0,0,0,.6); --shadow: 0 1px 0 rgba(0,0,0,.4);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --board: #0f1b2b; --board-line: rgba(255,255,255,.045); --on-board: #e8edf4; --on-board-muted: rgba(232,237,244,.66);
+  --list: #182332; --card: #223044; --fg: #e6ebf2; --muted: #9aa6b6; --line: #33425a;
+  --accent: #f2b04d; --accent-fg: #241600; --focus: #f2b04d; --danger: #ef6b5b; --ok: #4cc38a; --ok-fg: #08281a;
+  --p-alta: #ef6b6b; --p-media: #e9a23b; --p-baja: #8d99a8; --overlay: rgba(0,0,0,.6); --shadow: 0 1px 0 rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background-color: var(--board);
+  background-image: linear-gradient(var(--board-line) 1px, transparent 1px), linear-gradient(90deg, var(--board-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--fg); font-family: var(--font-ui); font-size: 14px;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Cabecera */
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding-block: 12px 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  color: var(--on-board);
+}
+.brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
+.brand small { color: var(--on-board-muted); font-size: 12px; }
+.tabs { display: flex; gap: 4px; background: rgba(255,255,255,.1); padding: 3px; border-radius: 8px; }
+.tabs a { color: var(--on-board); text-decoration: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; }
+.tabs a[aria-current="page"] { background: var(--on-board); color: var(--board); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+.filters select, .filters input {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); color: var(--on-board);
+  border-radius: 6px; padding: 6px 8px; max-width: 200px;
+}
+.filters select option { color: var(--fg); background: var(--card); }
+.filters input::placeholder { color: var(--on-board-muted); }
+.btn {
+  border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 600; font-size: 13px;
+  background: var(--accent); color: var(--accent-fg);
+}
+.btn.ghost { background: transparent; color: inherit; border: 1px solid var(--line); }
+.btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.btn:disabled { opacity: .5; cursor: default; }
+.notice {
+  margin: 0 max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(255,255,255,.1); color: var(--on-board); border-radius: 8px; padding: 8px 12px; font-size: 13px;
+}
+.meetings { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--on-board); }
+.pill-count { background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 2px 8px; font-weight: 700; font-size: 12px; }
+
+/* Tablero */
+.board {
+  flex: 1; min-height: 0; display: flex; gap: 12px; align-items: flex-start;
+  overflow-x: auto; overflow-y: hidden;
+  padding-block: 4px 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  scroll-snap-type: x proximity;
+}
+.list {
+  flex: 0 0 280px; max-height: 100%; display: flex; flex-direction: column;
+  background: var(--list); border-radius: 12px; scroll-snap-align: start;
+}
+.list-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
+.list-head h2 { margin: 0; font-size: 14px; font-weight: 600; font-family: var(--font-display); flex: 1; }
+.list-head .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.list-hint { color: var(--muted); font-size: 12px; padding: 0 12px 6px; }
+.cards { display: flex; flex-direction: column; gap: 8px; padding: 2px 8px 4px; overflow-y: auto; min-height: 8px; }
+.cards.over { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 8px; }
+.empty-msg { color: var(--muted); font-size: 12.5px; padding: 6px 4px 8px; line-height: 1.45; }
+.card {
+  background: var(--card); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 10px;
+  cursor: pointer; display: flex; flex-direction: column; gap: 6px; border: 1px solid transparent; text-align: left; width: 100%;
+}
+.card:hover { border-color: var(--line); }
+.card.dragging { opacity: .4; }
+.placeholder { height: 40px; border-radius: 8px; border: 2px dashed var(--muted); opacity: .5; flex: none; }
+.labels { display: flex; gap: 4px; flex-wrap: wrap; }
+.label { color: #fff; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 1px 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label.none { background: var(--line); color: var(--muted); }
+.card-title { font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.card-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.code { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.prio { display: inline-flex; align-items: center; gap: 4px; }
+.prio::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--p-baja); }
+.prio.alta::before { background: var(--p-alta); }
+.prio.media::before { background: var(--p-media); }
+.agent { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; }
+.avatar { width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: inline-grid; place-items: center; flex: none; }
+.dod { display: inline-flex; gap: 3px; align-items: center; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--accent); }
+.feat-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.feat-stripe { height: 6px; border-radius: 4px; }
+.adder { padding: 4px 8px 8px; }
+.adder > button { width: 100%; text-align: left; background: transparent; border: 0; color: var(--muted); padding: 7px 8px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+.adder > button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
+.adder textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 8px; resize: vertical; min-height: 56px; }
+.adder .row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+
+/* Diálogos */
+dialog { border: 0; border-radius: 12px; padding: 0; background: var(--list); color: var(--fg); width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); }
+dialog::backdrop { background: var(--overlay); }
+.dlg { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); }
+.dlg-head { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px 8px; }
+.dlg-head .title-in { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 600; font-size: 19px; border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 4px 6px; }
+.dlg-head .title-in:hover, .dlg-head .title-in:focus { border-color: var(--line); background: var(--card); }
+.x { background: transparent; border: 0; font-size: 20px; line-height: 1; cursor: pointer; color: var(--muted); padding: 4px 8px; border-radius: 6px; }
+.dlg-body { overflow-y: auto; padding: 4px 18px 12px; display: grid; gap: 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field > span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.field input, .field select, .field textarea { border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 7px 8px; width: 100%; box-sizing: border-box; }
+.field textarea { resize: vertical; min-height: 70px; line-height: 1.45; }
+.field textarea.tall { min-height: 160px; font-family: var(--font-mono); font-size: 12.5px; }
+.swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.swatch { width: 28px; height: 22px; border-radius: 4px; border: 2px solid transparent; cursor: pointer; }
+.swatch[aria-pressed="true"] { border-color: var(--fg); }
+.dlg-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+.dlg-foot .spacer { flex: 1; }
+.ticket-rows { display: grid; gap: 6px; }
+.ticket-row { display: flex; gap: 8px; align-items: center; background: var(--card); border-radius: 6px; padding: 6px 8px; cursor: pointer; border: 0; text-align: left; width: 100%; }
+.ticket-row .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.col-chip { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+.meeting-box { background: var(--card); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; }
+.meeting-box strong { font-family: var(--font-display); }
+.ro-note { color: var(--muted); font-size: 12.5px; }
+/* Imágenes de tickets */
+.cover { display: block; width: calc(100% + 20px); margin: -8px -10px 0; height: 132px; object-fit: cover; border-radius: 8px 8px 0 0; background: var(--line); }
+.img-count { display: inline-flex; align-items: center; gap: 3px; }
+.img-count svg { width: 13px; height: 13px; }
+.imgs { display: grid; gap: 8px; }
+.imgs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.thumb { position: relative; border-radius: 8px; overflow: hidden; background: var(--card); aspect-ratio: 4 / 3; max-width: 100%; }
+.thumb > button.ver { all: unset; cursor: zoom-in; display: block; width: 100%; height: 100%; }
+.thumb > button.ver:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .quitar { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(10,18,30,.7); color: #fff; font-size: 15px; line-height: 1; display: grid; place-items: center; }
+.thumb .confirmar { position: absolute; inset: 0; background: rgba(10,18,30,.82); color: #fff; display: grid; place-content: center; gap: 6px; text-align: center; font-size: 12px; padding: 6px; }
+.thumb .confirmar div { display: flex; gap: 6px; justify-content: center; }
+.thumb .confirmar button { border: 0; border-radius: 5px; padding: 4px 8px; cursor: pointer; font-weight: 600; font-size: 12px; }
+.drop { border: 2px dashed var(--line); border-radius: 8px; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; color: var(--muted); font-size: 12.5px; }
+.drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--fg); }
+#dlg-imagen { width: min(1100px, calc(100vw - 24px)); background: var(--board); color: var(--on-board); }
+.visor { display: grid; gap: 10px; padding: 12px; }
+.visor-top { display: flex; align-items: center; gap: 10px; }
+.visor-top .nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.visor-top a { color: var(--on-board); font-size: 13px; }
+.visor-top .x { color: var(--on-board); }
+.visor-img { display: grid; place-items: center; min-height: 200px; }
+.visor-img img { max-width: 100%; max-height: calc(100dvh - 140px); object-fit: contain; border-radius: 6px; }
+.visor-nav { display: flex; justify-content: space-between; }
+.visor-nav button { background: rgba(255,255,255,.12); color: var(--on-board); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+/* Checklist de tareas */
+.check-badge { display: inline-flex; align-items: center; gap: 3px; border-radius: 4px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.check-badge svg { width: 13px; height: 13px; }
+.check-badge.completa { background: var(--ok); color: var(--ok-fg); }
+.card-progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.card-progress > i { display: block; height: 100%; background: var(--accent); }
+.card-progress.completa > i { background: var(--ok); }
+.tareas { display: grid; gap: 8px; }
+.tareas-head { display: flex; align-items: center; gap: 10px; }
+.tareas-head .pct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+.tareas-head .card-progress { flex: 1; height: 8px; border-radius: 4px; }
+.tarea-list { display: grid; gap: 2px; }
+.tarea { display: flex; align-items: flex-start; gap: 8px; padding: 5px 6px; border-radius: 6px; }
+.tarea:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.tarea input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--ok); flex: none; cursor: pointer; }
+.tarea .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.4; cursor: text; background: none; border: 0; padding: 0; text-align: left; }
+.tarea.hecha .txt { text-decoration: line-through; color: var(--muted); }
+.tarea .edit { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 4px; padding: 3px 6px; }
+.tarea .del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; visibility: hidden; }
+.tarea:hover .del, .tarea .del:focus-visible { visibility: visible; }
+.tarea-nueva { display: flex; gap: 6px; }
+.tarea-nueva input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 6px 8px; }
+@media (hover: none) { .tarea .del { visibility: visible; } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--list); padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 20; max-width: calc(100vw - 32px); }
+@media (max-width: 640px) {
+  .list { flex-basis: 84vw; }
+  .filters { margin-left: 0; width: 100%; }
+  .filters select, .filters input { flex: 1; max-width: none; min-width: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .12s; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Tablero del estudio</h1>
+    <small id="subtitulo">Features → reunión del equipo → tickets → desarrollo</small>
+  </div>
+  <nav class="tabs" aria-label="Vistas">
+    <a href="#tablero" id="tab-tablero">Tickets</a>
+    <a href="#features" id="tab-features">Features</a>
+  </nav>
+  <div class="meetings" id="meetings" hidden></div>
+  <div class="filters">
+    <select id="f-feature" aria-label="Filtrar por feature"></select>
+    <select id="f-agente" aria-label="Filtrar por agente"></select>
+    <input id="f-texto" type="search" placeholder="Buscar…" aria-label="Buscar">
+    <button class="btn" id="nueva-feature" type="button">+ Nueva feature</button>
+  </div>
+</header>
+<div class="notice" id="notice" hidden></div>
+<main class="board" id="board" aria-live="polite"></main>
+
+<dialog id="dlg-ticket"><form class="dlg" method="dialog" id="form-ticket"></form></dialog>
+<dialog id="dlg-feature"><form class="dlg" method="dialog" id="form-feature"></form></dialog>
+<dialog id="dlg-imagen" aria-label="Imagen del ticket"><div class="visor" id="visor"></div></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+"use strict";
+
+const COLUMNAS = [
+  { id: "backlog",   n: "Backlog",   hint: "Ideas y tickets sin priorizar" },
+  { id: "por-hacer", n: "Por hacer", hint: "Listos para empezar" },
+  { id: "en-curso",  n: "En curso",  hint: "Un agente trabajando" },
+  { id: "revision",  n: "Revisión",  hint: "Revisión de código, QA o Director" },
+  { id: "hecho",     n: "Hecho",     hint: "Cumple el criterio de hecho" },
+];
+const ESTADOS_FEATURE = [
+  { id: "idea",          n: "Idea",           hint: "Propuesta, sin definir" },
+  { id: "reunion",       n: "Reunión pedida", hint: "El equipo la definirá en Claude Code" },
+  { id: "planificada",   n: "Planificada",    hint: "Plan aprobado y tickets creados" },
+  { id: "en-desarrollo", n: "En desarrollo",  hint: "Tickets en marcha" },
+  { id: "hecha",         n: "Hecha",          hint: "Todos sus tickets hechos" },
+];
+const AGENTES = [
+  { id: "",                n: "Sin asignar",     c: "#8792a2" },
+  { id: "director",        n: "Director",        c: "#3d4b5e" },
+  { id: "diseno-juego",    n: "Game Designer",   c: "#7a4fd0" },
+  { id: "programador",     n: "Programador",     c: "#2f6fd6" },
+  { id: "artista-3d",      n: "Artista 3D",      c: "#c2452d" },
+  { id: "artista-tecnico", n: "Technical Artist",c: "#b5631a" },
+  { id: "diseno-niveles",  n: "Level Designer",  c: "#2e8a57" },
+  { id: "sonido",          n: "Sonido",          c: "#1b8a8f" },
+  { id: "localizacion",    n: "Localización",    c: "#a33a7d" },
+  { id: "marketing",       n: "Marketing",       c: "#c0397a" },
+];
+const PRIORIDADES = [{ id: "alta", n: "Alta" }, { id: "media", n: "Media" }, { id: "baja", n: "Baja" }];
+const TIPOS = ["Gameplay", "Arte", "Nivel", "Audio", "Texto", "Rendimiento", "Bug", "Herramientas", "Marketing"];
+const COLORES = ["#2f6fd6", "#7a4fd0", "#2e8a57", "#c2452d", "#b5631a", "#1b8a8f", "#a33a7d", "#55606e"];
+
+const S = {
+  vista: "tablero", features: new Map(), tickets: new Map(),
+  loaded: false, online: false, ro: false, drag: null, firma: "",
+  filtro: { feature: "", agente: "", texto: "" },
+};
+const $ = (s) => document.querySelector(s);
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value") e.value = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const agente = (id) => AGENTES.find((a) => a.id === (id || "")) || AGENTES[0];
+const iniciales = (n) => n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+const ahora = () => new Date().toISOString();
+const safeColor = (c) => (/^#[0-9a-fA-F]{6}$/.test(c || "") ? c : "#55606e");
+const str = (v) => (typeof v === "string" ? v : "");
+
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 3200);
+}
+/* ---------- API local (herramientas/tablero/servidor.py) ---------- */
+async function api(metodo, ruta, cuerpo) {
+  const r = await fetch(ruta, { method: metodo, cache: "no-store",
+    headers: cuerpo ? { "Content-Type": "application/json", "X-Tablero": "1" } : { "X-Tablero": "1" },
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(datos.error || "error"); e.status = r.status; e.datos = datos; throw e; }
+  return datos;
+}
+function errorMsg(e) {
+  if (e && e.status === 409) return "Otro cambio llegó antes (quizá de Claude). He recargado el tablero.";
+  if (e && e.status === 404) return "Ese elemento ya no existe. He recargado el tablero.";
+  return "No se pudo guardar: ¿está el servidor del tablero en marcha?";
+}
+/* Escrituras: una a la vez por elemento */
+const colas = new Map();
+function escribir(clave, fn) {
+  const p = (colas.get(clave) || Promise.resolve()).then(fn).catch((e) => { toast(errorMsg(e)); cargar(true); });
+  colas.set(clave, p);
+  return p;
+}
+const store = (tipo) => (tipo === "tickets" ? S.tickets : S.features);
+function guardarCambios(tipo, id, cambios) {
+  const previo = store(tipo).get(id); if (!previo) return;
+  store(tipo).set(id, { ...previo, ...cambios }); render();
+  escribir(tipo + "/" + id, async () => {
+    const base = (store(tipo).get(id) || previo)._base;
+    const nuevo = await api("PUT", "/api/" + tipo + "/" + id, { cambios, base });
+    store(tipo).set(id, { ...nuevo, _base: nuevo.actualizado }); render();
+  });
+}
+function borrarDoc(tipo, id) {
+  store(tipo).delete(id); render();
+  escribir(tipo + "/" + id, () => api("DELETE", "/api/" + tipo + "/" + id));
+}
+async function crearDoc(tipo, doc) {
+  try {
+    const nuevo = await api("POST", "/api/" + tipo + "/nuevo", doc);
+    store(tipo).set(nuevo.id, { ...nuevo, _base: nuevo.actualizado }); render(); return nuevo;
+  } catch (e) { toast(errorMsg(e)); cargar(true); }
+}
+function ordenFinal(items) {
+  let m = 0; for (const v of items) m = Math.max(m, Number(v.orden) || 0); return m + 1000;
+}
+
+/* ---------- Datos ---------- */
+function ticketsDe(featureId) { return [...S.tickets.values()].filter((t) => t.feature === featureId); }
+function ticketsFiltrados() {
+  const { feature, agente: ag, texto } = S.filtro; const q = texto.trim().toLowerCase();
+  return [...S.tickets.values()].filter((t) =>
+    (!feature || (feature === "_ninguna" ? !t.feature || !S.features.has(t.feature) : t.feature === feature)) &&
+    (!ag || (t.agente || "") === (ag === "_nadie" ? "" : ag)) &&
+    (!q || (str(t.titulo) + " " + str(t.descripcion) + " " + t.id).toLowerCase().includes(q)));
+}
+function featuresFiltradas() {
+  const q = S.filtro.texto.trim().toLowerCase();
+  return [...S.features.values()].filter((f) => !q || (str(f.nombre) + " " + str(f.objetivo) + " " + f.id).toLowerCase().includes(q));
+}
+const porOrden = (a, b) => (Number(a.orden) || 0) - (Number(b.orden) || 0);
+
+/* ---------- Cabecera ---------- */
+function renderFiltros() {
+  const sf = $("#f-feature"), cur = S.filtro.feature;
+  sf.replaceChildren(h("option", { value: "", text: "Todas las features" }),
+    ...[...S.features.values()].sort((a, b) => (Number(a.num) || 0) - (Number(b.num) || 0))
+      .map((f) => h("option", { value: f.id, text: f.id + " · " + str(f.nombre) })),
+    h("option", { value: "_ninguna", text: "Sin feature" }));
+  sf.value = [...sf.options].some((o) => o.value === cur) ? cur : "";
+  const sa = $("#f-agente");
+  if (!sa.options.length) {
+    sa.append(h("option", { value: "", text: "Todos los agentes" }),
+      ...AGENTES.filter((a) => a.id).map((a) => h("option", { value: a.id, text: a.n })),
+      h("option", { value: "_nadie", text: "Sin asignar" }));
+  }
+  sf.hidden = sa.hidden = S.vista !== "tablero";
+  $("#nueva-feature").hidden = S.ro;
+  const pend = [...S.features.values()].filter((f) => f.estado === "reunion");
+  const m = $("#meetings");
+  m.hidden = pend.length === 0;
+  m.replaceChildren(h("span", { class: "pill-count", text: String(pend.length) }),
+    h("span", { text: pend.length === 1 ? "reunión pedida" : "reuniones pedidas" }));
+  if (S.vista === "tablero") $("#tab-tablero").setAttribute("aria-current", "page"); else $("#tab-tablero").removeAttribute("aria-current");
+  if (S.vista === "features") $("#tab-features").setAttribute("aria-current", "page"); else $("#tab-features").removeAttribute("aria-current");
+}
+
+/* ---------- Tablero genérico ---------- */
+let columnasMontadas = null;
+function montarColumnas(cols, kind) {
+  const board = $("#board");
+  board.replaceChildren(...cols.map((c) => {
+    const list = h("div", { class: "cards", "data-col": c.id });
+    attachDrop(list, kind);
+    const section = h("section", { class: "list", "aria-label": c.n },
+      h("div", { class: "list-head" }, h("h2", { text: c.n }), h("span", { class: "count", "data-count": c.id })),
+      h("div", { class: "list-hint", text: c.hint }),
+      list,
+      kind === "ticket" ? adder(c.id) : (c.id === "idea" ? adderFeature() : null));
+    return section;
+  }));
+  columnasMontadas = kind;
+}
+
+function adder(colId) {
+  const wrap = h("div", { class: "adder", "data-adder": colId });
+  const abrir = () => {
+    if (S.ro) return;
+    const ta = h("textarea", { id: "nuevo-" + colId, placeholder: "Título del ticket…", "aria-label": "Título del nuevo ticket" });
+    const crear = async () => {
+      const titulo = ta.value.trim(); if (!titulo) { ta.focus(); return; }
+      ta.value = ""; ta.focus();
+      await crearTicket({ titulo, columna: colId });
+    };
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); crear(); }
+      if (e.key === "Escape") cerrar();
+    });
+    const cerrar = () => wrap.replaceChildren(boton());
+    wrap.replaceChildren(ta, h("div", { class: "row" },
+      h("button", { class: "btn", type: "button", onclick: crear, text: "Añadir ticket" }),
+      h("button", { class: "x", type: "button", "aria-label": "Cancelar", onclick: cerrar, text: "×" })));
+    ta.focus();
+  };
+  const boton = () => h("button", { type: "button", onclick: abrir, text: "+ Añadir ticket", hidden: S.ro });
+  wrap.append(boton());
+  return wrap;
+}
+function adderFeature() {
+  return h("div", { class: "adder" }, h("button", { type: "button", hidden: S.ro, onclick: () => abrirFeature(null), text: "+ Añadir feature" }));
+}
+
+/* Arrastrar y soltar */
+const placeholder = h("div", { class: "placeholder", "aria-hidden": "true" });
+function indiceSoltar(list, y) {
+  const cards = [...list.querySelectorAll(".card:not(.dragging)")];
+  for (let i = 0; i < cards.length; i++) {
+    const r = cards[i].getBoundingClientRect();
+    if (y < r.top + r.height / 2) return { i, before: cards[i] };
+  }
+  return { i: cards.length, before: null };
+}
+function attachDrop(list, kind) {
+  list.addEventListener("dragover", (e) => {
+    if (!S.drag || S.drag.kind !== kind) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = "move";
+    list.classList.add("over");
+    const { before } = indiceSoltar(list, e.clientY);
+    if (before) list.insertBefore(placeholder, before); else list.append(placeholder);
+  });
+  list.addEventListener("dragleave", (e) => { if (!list.contains(e.relatedTarget)) { list.classList.remove("over"); placeholder.remove(); } });
+  list.addEventListener("drop", (e) => {
+    if (!S.drag || S.drag.kind !== kind) return;
+    e.preventDefault(); list.classList.remove("over");
+    const col = list.dataset.col;
+    const ids = [...list.children].map((n) => (n === placeholder ? "__ph" : n.dataset.id)).filter((x) => x && x !== S.drag.id);
+    const pos = ids.indexOf("__ph"); placeholder.remove();
+    const store = kind === "ticket" ? S.tickets : S.features;
+    const vecinos = ids.filter((x) => x !== "__ph").map((x) => store.get(x)).filter(Boolean);
+    const at = pos < 0 ? vecinos.length : pos;
+    const prev = vecinos[at - 1], next = vecinos[at];
+    let orden;
+    if (prev && next) orden = ((Number(prev.orden) || 0) + (Number(next.orden) || 0)) / 2;
+    else if (prev) orden = (Number(prev.orden) || 0) + 1000;
+    else if (next) orden = (Number(next.orden) || 0) - 1000;
+    else orden = 1000;
+    const id = S.drag.id; S.drag = null;
+    if (kind === "ticket") moverTicket(id, col, orden); else moverFeature(id, col, orden);
+  });
+}
+function hacerArrastrable(card, kind, id) {
+  if (S.ro) return;
+  card.draggable = true;
+  card.addEventListener("dragstart", (e) => {
+    S.drag = { kind, id }; card.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id);
+  });
+  card.addEventListener("dragend", () => {
+    card.classList.remove("dragging"); placeholder.remove(); S.drag = null;
+    document.querySelectorAll(".cards.over").forEach((l) => l.classList.remove("over"));
+    if (pendienteRender) { pendienteRender = false; render(); }
+  });
+}
+
+/* ---------- Tarjetas ---------- */
+function etiquetaFeature(t) {
+  const f = t.feature && S.features.get(t.feature);
+  if (!f) return h("span", { class: "label none", text: "Sin feature" });
+  return h("span", { class: "label", style: "background:" + safeColor(f.color), text: f.id + " " + str(f.nombre) });
+}
+function tarjetaTicket(t) {
+  const a = agente(t.agente);
+  const imgs = imagenesDe(t);
+  const card = h("button", { type: "button", class: "card", "data-id": t.id, onclick: () => abrirTicket(t.id) },
+    imgs.length ? h("img", { class: "cover", src: urlImagen(t.id, imgs[0].archivo), alt: "", loading: "lazy", draggable: "false" }) : null,
+    h("div", { class: "labels" }, etiquetaFeature(t)),
+    h("div", { class: "card-title", text: str(t.titulo) || "(sin título)" }),
+    barraTareas(t),
+    h("div", { class: "card-foot" },
+      h("span", { class: "code", text: t.id }),
+      t.prioridad ? h("span", { class: "prio " + t.prioridad, text: (PRIORIDADES.find((p) => p.id === t.prioridad) || {}).n || "" }) : null,
+      str(t.criterio) ? h("span", { class: "dod", title: "Tiene criterio de hecho", text: "✓ criterio" }) : null,
+      badgeTareas(t),
+      imgs.length ? iconoImagenes(imgs.length) : null,
+      h("span", { class: "agent", title: a.n },
+        h("span", { class: "avatar", style: "background:" + a.c, text: a.id ? iniciales(a.n) : "–" }))));
+  hacerArrastrable(card, "ticket", t.id);
+  return card;
+}
+function tarjetaFeature(f) {
+  const ts = ticketsDe(f.id), hechos = ts.filter((t) => t.columna === "hecho").length;
+  const pct = ts.length ? Math.round((hechos / ts.length) * 100) : 0;
+  const card = h("button", { type: "button", class: "card", "data-id": f.id, onclick: () => abrirFeature(f.id) },
+    h("div", { class: "feat-stripe", style: "background:" + safeColor(f.color) }),
+    h("div", { class: "card-title", text: str(f.nombre) || "(sin nombre)" }),
+    str(f.objetivo) ? h("div", { class: "empty-msg", style: "padding:0", text: str(f.objetivo).slice(0, 140) }) : null,
+    h("div", { class: "progress", role: "img", "aria-label": hechos + " de " + ts.length + " tickets hechos" }, h("i", { style: "width:" + pct + "%" })),
+    h("div", { class: "feat-meta" }, h("span", { class: "code", text: f.id }), h("span", { text: hechos + "/" + ts.length + " tickets" })));
+  hacerArrastrable(card, "feature", f.id);
+  return card;
+}
+
+/* ---------- Render ---------- */
+let pendienteRender = false;
+function render() {
+  if (S.drag) { pendienteRender = true; return; }
+  renderFiltros();
+  const cargado = S.loaded;
+  if (S.vista === "tablero") {
+    if (columnasMontadas !== "ticket") montarColumnas(COLUMNAS, "ticket");
+    const items = ticketsFiltrados();
+    for (const c of COLUMNAS) {
+      const list = document.querySelector('.cards[data-col="' + c.id + '"]');
+      const cs = items.filter((t) => (COLUMNAS.some((x) => x.id === t.columna) ? t.columna : "backlog") === c.id).sort(porOrden);
+      list.replaceChildren(...cs.map(tarjetaTicket));
+      if (!cs.length && c.id === "backlog") {
+        list.append(h("div", { class: "empty-msg", text: !S.online && !cargado ? "" : !cargado ? "Cargando tickets…" :
+          S.tickets.size ? "Ningún ticket coincide con el filtro." :
+          "Aún no hay tickets. Crea una feature en la pestaña Features y pide una reunión, o añade un ticket aquí." }));
+      }
+      document.querySelector('[data-count="' + c.id + '"]').textContent = String(cs.length);
+    }
+    document.querySelectorAll("[data-adder] > button").forEach((b) => (b.hidden = S.ro));
+  } else {
+    if (columnasMontadas !== "feature") montarColumnas(ESTADOS_FEATURE, "feature");
+    const items = featuresFiltradas();
+    for (const c of ESTADOS_FEATURE) {
+      const list = document.querySelector('.cards[data-col="' + c.id + '"]');
+      const cs = items.filter((f) => (ESTADOS_FEATURE.some((x) => x.id === f.estado) ? f.estado : "idea") === c.id).sort(porOrden);
+      list.replaceChildren(...cs.map(tarjetaFeature));
+      if (!cs.length && c.id === "idea" && S.loaded) {
+        list.append(h("div", { class: "empty-msg", text: !cargado ? "Cargando features…" :
+          "Una feature agrupa varios tickets. Créala aquí y pásala a «Reunión pedida» para que el equipo la planifique." }));
+      }
+      document.querySelector('[data-count="' + c.id + '"]').textContent = String(cs.length);
+    }
+  }
+}
+
+/* ---------- Escrituras ---------- */
+async function crearTicket(campos) {
+  if (!S.online) return;
+  const col = campos.columna || "backlog";
+  const enCol = [...S.tickets.values()].filter((t) => t.columna === col);
+  const feat = campos.feature !== undefined ? campos.feature :
+    (S.filtro.feature && S.filtro.feature !== "_ninguna" ? S.filtro.feature : "");
+  const ag = campos.agente !== undefined ? campos.agente :
+    (S.filtro.agente && S.filtro.agente !== "_nadie" ? S.filtro.agente : "");
+  await crearDoc("tickets", { titulo: campos.titulo, descripcion: "", criterio: "", notas: "",
+    columna: col, feature: feat, agente: ag, prioridad: "media", tipo: "",
+    orden: ordenFinal(enCol), creadoPor: "tablero" });
+}
+function moverTicket(id, col, orden) { guardarCambios("tickets", id, { columna: col, orden }); }
+function moverFeature(id, estado, orden) {
+  const f = S.features.get(id); if (!f) return;
+  const extra = estado === "reunion" && f.estado !== "reunion" ? { reunionPedida: ahora() } : {};
+  guardarCambios("features", id, { estado, orden, ...extra });
+}
+
+/* ---------- Diálogo de ticket ---------- */
+function campo(label, control) { return h("label", { class: "field" }, h("span", { text: label }), control); }
+function select(id, opciones, valor) {
+  const s = h("select", { id, disabled: S.ro }, ...opciones.map((o) => h("option", { value: o.id, text: o.n })));
+  s.value = valor || ""; if (s.value !== (valor || "")) s.value = opciones[0] ? opciones[0].id : "";
+  return s;
+}
+function abrirTicket(id) {
+  const t = S.tickets.get(id); if (!t) return;
+  const form = $("#form-ticket"), dlg = $("#dlg-ticket");
+  const titulo = h("input", { class: "title-in", id: "t-titulo", value: str(t.titulo), "aria-label": "Título", readonly: S.ro });
+  const desc = h("textarea", { id: "t-desc", readonly: S.ro, placeholder: "Qué hay que hacer y por qué…" }); desc.value = str(t.descripcion);
+  const crit = h("textarea", { id: "t-criterio", readonly: S.ro, placeholder: "Ej.: compila y el jugador puede abrir la puerta con E" }); crit.value = str(t.criterio);
+  const notas = h("textarea", { id: "t-notas", readonly: S.ro, placeholder: "Archivos tocados, rama, resultado de la revisión…" }); notas.value = str(t.notas);
+  const featOpts = [{ id: "", n: "Sin feature" }, ...[...S.features.values()].sort((a, b) => (Number(a.num) || 0) - (Number(b.num) || 0)).map((f) => ({ id: f.id, n: f.id + " · " + str(f.nombre) }))];
+  const sFeat = select("t-feature", featOpts, t.feature);
+  const sCol = select("t-columna", COLUMNAS, t.columna);
+  const sAg = select("t-agente", AGENTES, t.agente);
+  const sPri = select("t-prioridad", PRIORIDADES, t.prioridad || "media");
+  const sTipo = select("t-tipo", [{ id: "", n: "—" }, ...TIPOS.map((x) => ({ id: x, n: x }))], t.tipo);
+  const pie = h("div", { class: "dlg-foot" });
+  const borrar = h("button", { class: "btn danger", type: "button", hidden: S.ro, text: "Eliminar" });
+  borrar.addEventListener("click", () => {
+    pie.replaceChildren(h("span", { text: "¿Eliminar " + t.id + "? Se puede recuperar desde git." }), h("span", { class: "spacer" }),
+      h("button", { class: "btn ghost", type: "button", text: "Cancelar", onclick: () => abrirTicket(id) }),
+      h("button", { class: "btn danger", type: "button", text: "Sí, eliminar", onclick: () => {
+        borrarDoc("tickets", id); dlg.close(); toast("Ticket eliminado"); } }));
+  });
+  appendSin(pie, borrar, h("span", { class: "spacer" }),
+    S.ro ? h("span", { class: "ro-note", text: "Solo lectura" }) : null,
+    h("button", { class: "btn ghost", value: "cancel", text: S.ro ? "Cerrar" : "Cancelar" }),
+    S.ro ? null : h("button", { class: "btn", value: "ok", id: "t-guardar", text: "Guardar" }));
+  form.replaceChildren(
+    h("div", { class: "dlg-head" }, h("span", { class: "code", style: "padding-top:10px", text: t.id }), titulo,
+      h("button", { class: "x", value: "cancel", "aria-label": "Cerrar", text: "×" })),
+    h("div", { class: "dlg-body" },
+      h("div", { class: "grid2" }, campo("Columna", sCol), campo("Feature", sFeat), campo("Agente", sAg), campo("Prioridad", sPri), campo("Tipo", sTipo)),
+      campo("Descripción", desc), seccionTareas(id), seccionImagenes(id), campo("Criterio de hecho", crit), campo("Notas del agente", notas),
+      h("div", { class: "ro-note", text: "Creado " + fecha(t.creado) + (t.actualizado ? " · actualizado " + fecha(t.actualizado) : "") })),
+    pie);
+  form.onsubmit = (e) => {
+    const accion = e.submitter && e.submitter.value;
+    if (accion !== "ok" || S.ro) return;
+    const cambios = { titulo: titulo.value.trim() || str(t.titulo), descripcion: desc.value, criterio: crit.value, notas: notas.value,
+      feature: sFeat.value, columna: sCol.value, agente: sAg.value, prioridad: sPri.value, tipo: sTipo.value };
+    if (cambios.columna !== t.columna) cambios.orden = ordenFinal([...S.tickets.values()].filter((x) => x.columna === cambios.columna));
+    guardarCambios("tickets", id, cambios);
+  };
+  dlg.showModal();
+}
+/* append() sin colar "null" como texto cuando un botón no aplica */
+const appendSin = (el, ...kids) => el.append(...kids.filter((k) => k != null && k !== false));
+
+/* ---------- Checklist de tareas ---------- */
+const tareasDe = (t) => (Array.isArray(t && t.tareas) ? t.tareas.filter((x) => x && typeof x.texto === "string") : []);
+function progreso(t) {
+  const ts = tareasDe(t), hechas = ts.filter((x) => x.hecha).length;
+  return { hechas, total: ts.length, pct: ts.length ? Math.round((hechas / ts.length) * 100) : 0 };
+}
+function iconoCheck() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 16 16"); svg.setAttribute("aria-hidden", "true");
+  const r = document.createElementNS(ns, "rect"); r.setAttribute("x", "1.5"); r.setAttribute("y", "1.5"); r.setAttribute("width", "13"); r.setAttribute("height", "13"); r.setAttribute("rx", "2");
+  r.setAttribute("fill", "none"); r.setAttribute("stroke", "currentColor"); r.setAttribute("stroke-width", "1.4");
+  const p = document.createElementNS(ns, "path"); p.setAttribute("d", "M4.5 8.2l2.4 2.4 4.6-5"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "1.6");
+  svg.append(r, p);
+  return svg;
+}
+function badgeTareas(t) {
+  const { hechas, total, pct } = progreso(t);
+  if (!total) return null;
+  return h("span", { class: "check-badge" + (hechas === total ? " completa" : ""), title: "Tareas: " + hechas + " de " + total + " (" + pct + " %)" },
+    iconoCheck(), hechas + "/" + total);
+}
+function barraTareas(t, extraClass) {
+  const { hechas, total, pct } = progreso(t);
+  if (!total) return null;
+  return h("div", { class: "card-progress" + (hechas === total ? " completa" : "") + (extraClass ? " " + extraClass : ""),
+    role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": "Tareas completadas" },
+    h("i", { style: "width:" + pct + "%" }));
+}
+const nuevoIdTarea = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "").slice(0, 8) : Math.random().toString(36).slice(2, 10));
+
+let tareasActual = null; // { id, el } de la ficha abierta
+function guardarTareas(id, tareas, foco) {
+  guardarCambios("tickets", id, { tareas });
+  refrescarTareas(id, foco);
+}
+function refrescarTareas(id, foco) {
+  if (!tareasActual || tareasActual.id !== id) return;
+  const viejo = tareasActual.el;
+  const nuevo = seccionTareas(id); // ojo: esto reasigna tareasActual
+  viejo.replaceWith(nuevo);
+  if (foco === "nueva") { const i = nuevo.querySelector("#t-tarea-nueva"); if (i) i.focus(); }
+}
+function seccionTareas(id) {
+  const t = S.tickets.get(id) || {};
+  const ts = tareasDe(t);
+  const { hechas, total, pct } = progreso(t);
+  const lista = h("div", { class: "tarea-list" }, ts.map((tarea, i) => {
+    const chk = h("input", { type: "checkbox", id: "t-tarea-" + tarea.id, disabled: S.ro, "aria-label": tarea.texto });
+    chk.checked = !!tarea.hecha;
+    chk.addEventListener("change", () => {
+      const copia = tareasDe(S.tickets.get(id)).map((x) => (x.id === tarea.id ? { ...x, hecha: chk.checked } : x));
+      guardarTareas(id, copia);
+    });
+    const fila = h("div", { class: "tarea" + (tarea.hecha ? " hecha" : "") }, chk);
+    const txt = h("button", { type: "button", class: "txt", text: tarea.texto, title: S.ro ? "" : "Pulsa para editar", disabled: S.ro });
+    txt.addEventListener("click", () => {
+      const inp = h("input", { class: "edit", value: tarea.texto, "aria-label": "Editar tarea", maxlength: "500" });
+      let hecho = false;
+      const terminar = (guardar) => {
+        if (hecho) return; hecho = true;
+        const v = inp.value.trim();
+        if (guardar && v && v !== tarea.texto) {
+          guardarTareas(id, tareasDe(S.tickets.get(id)).map((x) => (x.id === tarea.id ? { ...x, texto: v } : x)));
+        } else refrescarTareas(id);
+      };
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); terminar(true); }
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); terminar(false); }
+      });
+      inp.addEventListener("blur", () => terminar(true));
+      txt.replaceWith(inp); inp.focus(); inp.select();
+    });
+    fila.append(txt);
+    if (!S.ro) fila.append(h("button", { type: "button", class: "del", "aria-label": "Quitar tarea", title: "Quitar tarea", text: "×",
+      onclick: () => guardarTareas(id, tareasDe(S.tickets.get(id)).filter((x) => x.id !== tarea.id)) }));
+    return fila;
+  }));
+  const nueva = S.ro ? null : (() => {
+    const inp = h("input", { id: "t-tarea-nueva", placeholder: "Añadir una tarea…", "aria-label": "Nueva tarea", maxlength: "500" });
+    const añadir = () => {
+      const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+      guardarTareas(id, [...tareasDe(S.tickets.get(id)), { id: nuevoIdTarea(), texto: v, hecha: false }], "nueva");
+    };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); añadir(); } });
+    return h("div", { class: "tarea-nueva" }, inp, h("button", { type: "button", class: "btn ghost", text: "Añadir", onclick: añadir }));
+  })();
+  const el = h("div", { class: "field tareas" },
+    h("span", { text: total ? "Tareas · " + hechas + " de " + total : "Tareas" }),
+    total ? h("div", { class: "tareas-head" }, h("span", { class: "pct", text: pct + " %" }), barraTareas(t)) : null,
+    total ? lista : (S.ro ? h("div", { class: "ro-note", text: "Sin tareas." }) : null),
+    nueva);
+  tareasActual = { id, el };
+  return el;
+}
+
+/* ---------- Imágenes de tickets ---------- */
+const TIPOS_OK = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+const MAX_MB = 20;
+const imagenesDe = (t) => (Array.isArray(t && t.imagenes) ? t.imagenes.filter((i) => i && typeof i.archivo === "string") : []);
+const urlImagen = (id, archivo) => "/adjuntos/" + encodeURIComponent(id) + "/" + encodeURIComponent(archivo);
+function iconoImagenes(n) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 16 16"); svg.setAttribute("aria-hidden", "true");
+  const r = document.createElementNS(ns, "rect"); r.setAttribute("x", "1.5"); r.setAttribute("y", "2.5"); r.setAttribute("width", "13"); r.setAttribute("height", "11"); r.setAttribute("rx", "1.5");
+  r.setAttribute("fill", "none"); r.setAttribute("stroke", "currentColor"); r.setAttribute("stroke-width", "1.4");
+  const p = document.createElementNS(ns, "path"); p.setAttribute("d", "M2.5 12l3.5-4 3 3 2-2 2.5 3"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "1.4");
+  svg.append(r, p);
+  return h("span", { class: "img-count", title: n + (n === 1 ? " imagen" : " imágenes") }, svg, String(n));
+}
+
+let seccionActual = null; // { id, el } de la ficha abierta, para pegar con Ctrl+V
+async function subirImagenes(id, files) {
+  const lista = [...files].filter((f) => f && f.type && f.type.startsWith("image/"));
+  if (!lista.length) { toast("Solo se pueden subir imágenes (PNG, JPG, GIF o WebP)."); return; }
+  for (const f of lista) {
+    if (!TIPOS_OK.includes(f.type)) { toast("«" + f.name + "» no es PNG, JPG, GIF ni WebP."); continue; }
+    if (f.size > MAX_MB * 1024 * 1024) { toast("«" + f.name + "» pesa más de " + MAX_MB + " MB."); continue; }
+    marcarSubiendo(id, true);
+    try {
+      const r = await fetch("/api/tickets/" + encodeURIComponent(id) + "/imagenes", { method: "POST", body: f,
+        headers: { "X-Tablero": "1", "Content-Type": f.type, "X-Nombre": encodeURIComponent(f.name || "captura.png") } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "No se pudo subir la imagen.");
+      S.tickets.set(id, { ...d, _base: d.actualizado });
+      render(); refrescarSeccion(id);
+    } catch (e) { toast(e.message || "No se pudo subir la imagen."); }
+    finally { marcarSubiendo(id, false); }
+  }
+}
+function marcarSubiendo(id, si) {
+  if (!seccionActual || seccionActual.id !== id) return;
+  const estado = seccionActual.el.querySelector(".subiendo");
+  if (estado) estado.hidden = !si;
+}
+async function quitarImagen(id, archivo) {
+  try {
+    const r = await fetch("/api/tickets/" + encodeURIComponent(id) + "/imagenes/" + encodeURIComponent(archivo), { method: "DELETE", headers: { "X-Tablero": "1" } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "No se pudo quitar la imagen.");
+    S.tickets.set(id, { ...d, _base: d.actualizado });
+    render(); refrescarSeccion(id); toast("Imagen quitada");
+  } catch (e) { toast(e.message); }
+}
+function refrescarSeccion(id) {
+  if (seccionActual && seccionActual.id === id) seccionActual.el.replaceWith(seccionImagenes(id));
+}
+function seccionImagenes(id) {
+  const t = S.tickets.get(id) || {};
+  const imgs = imagenesDe(t);
+  const grid = h("div", { class: "imgs-grid" }, imgs.map((img, i) => {
+    const thumb = h("div", { class: "thumb" },
+      h("button", { type: "button", class: "ver", "aria-label": "Ver " + str(img.nombre), onclick: () => abrirVisor(id, i) },
+        h("img", { src: urlImagen(id, img.archivo), alt: str(img.nombre), loading: "lazy" })));
+    if (!S.ro) {
+      const quitar = h("button", { type: "button", class: "quitar", "aria-label": "Quitar imagen", title: "Quitar imagen", text: "×" });
+      quitar.addEventListener("click", () => {
+        thumb.append(h("div", { class: "confirmar" }, h("span", { text: "¿Quitar esta imagen?" }),
+          h("div", {}, h("button", { type: "button", text: "No", onclick: (e) => e.target.closest(".confirmar").remove() }),
+            h("button", { type: "button", style: "background:var(--danger);color:#fff", text: "Quitar", onclick: () => quitarImagen(id, img.archivo) }))));
+      });
+      thumb.append(quitar);
+    }
+    return thumb;
+  }));
+  const input = h("input", { type: "file", id: "t-imagenes", accept: TIPOS_OK.join(","), multiple: true, hidden: true });
+  input.addEventListener("change", () => { subirImagenes(id, input.files); input.value = ""; });
+  const drop = S.ro ? null : h("div", { class: "drop" },
+    h("button", { type: "button", class: "btn ghost", text: "Subir imágenes", onclick: () => input.click() }),
+    h("span", { text: "o arrástralas aquí, o pega una captura con Ctrl+V" }),
+    h("span", { class: "subiendo", hidden: true, text: "Subiendo…" }), input);
+  if (drop) {
+    drop.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); drop.classList.add("over"); } });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); subirImagenes(id, e.dataTransfer.files); });
+  }
+  const el = h("div", { class: "field imgs" }, h("span", { text: "Imágenes (" + imgs.length + ")" }),
+    imgs.length ? grid : (S.ro ? h("div", { class: "ro-note", text: "Sin imágenes." }) : null), drop);
+  seccionActual = { id, el };
+  return el;
+}
+document.addEventListener("paste", (e) => {
+  const dlg = $("#dlg-ticket");
+  if (!dlg.open || S.ro || !seccionActual || $("#dlg-imagen").open) return;
+  const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter((f) => f.type.startsWith("image/"));
+  if (files.length) { e.preventDefault(); subirImagenes(seccionActual.id, files); }
+});
+/* Visor de imágenes */
+function abrirVisor(id, i) {
+  const imgs = imagenesDe(S.tickets.get(id)); if (!imgs.length) return;
+  const idx = (i + imgs.length) % imgs.length, img = imgs[idx];
+  const dlg = $("#dlg-imagen"), url = urlImagen(id, img.archivo);
+  $("#visor").replaceChildren(
+    h("div", { class: "visor-top" },
+      h("span", { class: "nombre", text: id + " · " + str(img.nombre) + " (" + (idx + 1) + "/" + imgs.length + ")" }),
+      h("a", { href: url, target: "_blank", rel: "noopener", text: "Abrir en pestaña nueva" }),
+      h("button", { type: "button", class: "x", "aria-label": "Cerrar", text: "×", onclick: () => dlg.close() })),
+    h("div", { class: "visor-img" }, h("img", { src: url, alt: str(img.nombre) })),
+    imgs.length > 1 ? h("div", { class: "visor-nav" },
+      h("button", { type: "button", text: "← Anterior", onclick: () => abrirVisor(id, idx - 1) }),
+      h("button", { type: "button", text: "Siguiente →", onclick: () => abrirVisor(id, idx + 1) })) : null);
+  dlg.onkeydown = (e) => {
+    if (e.key === "ArrowLeft" && imgs.length > 1) abrirVisor(id, idx - 1);
+    if (e.key === "ArrowRight" && imgs.length > 1) abrirVisor(id, idx + 1);
+  };
+  if (!dlg.open) dlg.showModal();
+}
+$("#dlg-imagen").addEventListener("click", (e) => { if (e.target.id === "dlg-imagen") e.target.close(); });
+
+function fecha(iso) {
+  const d = new Date(iso); if (isNaN(d)) return "—";
+  return d.toLocaleDateString("es-ES", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+}
+
+/* ---------- Diálogo de feature ---------- */
+function abrirFeature(id) {
+  const nueva = !id; if (nueva && S.ro) return;
+  const f = nueva ? { nombre: "", objetivo: "", color: COLORES[S.features.size % COLORES.length], estado: "idea", plan: "", acta: "" } : S.features.get(id);
+  if (!f) return;
+  const form = $("#form-feature"), dlg = $("#dlg-feature");
+  let color = safeColor(f.color);
+  const nombre = h("input", { class: "title-in", id: "f-nombre", value: str(f.nombre), placeholder: "Nombre de la feature", "aria-label": "Nombre", readonly: S.ro });
+  const objetivo = h("textarea", { id: "f-objetivo", readonly: S.ro, placeholder: "Qué tiene que conseguir el jugador o el juego con esta feature…" }); objetivo.value = str(f.objetivo);
+  const plan = h("textarea", { id: "f-plan", class: "tall", readonly: S.ro, placeholder: "Lo rellena el equipo tras la reunión: alcance, riesgos, orden de trabajo…" }); plan.value = str(f.plan);
+  const acta = h("textarea", { id: "f-acta", readonly: S.ro, placeholder: "Quién participó y qué se decidió…" }); acta.value = str(f.acta);
+  const sEst = select("f-estado", ESTADOS_FEATURE, f.estado);
+  const sw = h("div", { class: "swatches", role: "group", "aria-label": "Color" }, ...COLORES.map((c) => {
+    const b = h("button", { type: "button", class: "swatch", style: "background:" + c, "aria-label": "Color " + c, "aria-pressed": String(c === color), disabled: S.ro });
+    b.addEventListener("click", () => { color = c; sw.querySelectorAll(".swatch").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+    return b;
+  }));
+  const ts = nueva ? [] : ticketsDe(id).sort((a, b) => COLUMNAS.findIndex((c) => c.id === a.columna) - COLUMNAS.findIndex((c) => c.id === b.columna) || porOrden(a, b));
+  const filas = h("div", { class: "ticket-rows" }, ts.length ? ts.map((t) => h("button", { type: "button", class: "ticket-row", onclick: () => { dlg.close(); abrirTicket(t.id); } },
+      h("span", { class: "code", text: t.id }), h("span", { class: "t", text: str(t.titulo) }),
+      h("span", { class: "avatar", style: "background:" + agente(t.agente).c, title: agente(t.agente).n, text: t.agente ? iniciales(agente(t.agente).n) : "–" }),
+      h("span", { class: "col-chip", text: (COLUMNAS.find((c) => c.id === t.columna) || COLUMNAS[0]).n })))
+    : h("div", { class: "ro-note", text: nueva ? "Guarda la feature para añadirle tickets." : "Sin tickets todavía. Pide una reunión para que el equipo los cree, o añádelos desde el tablero filtrando por esta feature." }));
+  const reunionInfo = f.estado === "reunion"
+    ? h("div", { class: "meeting-box" }, h("strong", { text: "Reunión pedida" + (f.reunionPedida ? " el " + fecha(f.reunionPedida) : "") }),
+        h("span", { text: "En Claude Code escribe: «haz la reunión de " + f.id + "». El equipo propondrá el plan y los tickets; tú lo apruebas antes de que se creen." }))
+    : null;
+  const pie = h("div", { class: "dlg-foot" });
+  const guardar = (extra) => {
+    const cambios = { nombre: nombre.value.trim() || "Feature sin nombre", objetivo: objetivo.value, plan: plan.value, acta: acta.value,
+      color, estado: sEst.value, ...extra };
+    if (cambios.estado === "reunion" && f.estado !== "reunion" && !cambios.reunionPedida) cambios.reunionPedida = ahora();
+    if (nueva) {
+      crearDoc("features", { orden: ordenFinal([...S.features.values()].filter((x) => x.estado === cambios.estado)), ...cambios });
+    } else {
+      if (cambios.estado !== f.estado) cambios.orden = ordenFinal([...S.features.values()].filter((x) => x.estado === cambios.estado));
+      guardarCambios("features", id, cambios);
+    }
+  };
+  const pedir = h("button", { class: "btn ghost", type: "button", text: "Pedir reunión al equipo", hidden: S.ro || f.estado === "reunion" });
+  pedir.addEventListener("click", () => { sEst.value = "reunion"; guardar({ estado: "reunion", reunionPedida: ahora() }); dlg.close(); toast("Reunión pedida para «" + (nombre.value.trim() || "la feature") + "»"); });
+  const ver = nueva ? null : h("button", { class: "btn ghost", type: "button", text: "Ver sus tickets", onclick: () => {
+    dlg.close(); S.filtro.feature = id; location.hash = "#tablero"; cambiarVista(); } });
+  const borrar = nueva || S.ro ? null : h("button", { class: "btn danger", type: "button", text: "Eliminar" });
+  if (borrar) borrar.addEventListener("click", () => {
+    pie.replaceChildren(h("span", { text: "¿Eliminar " + f.id + "? Sus " + ts.length + " tickets se quedan en el tablero sin feature." }), h("span", { class: "spacer" }),
+      h("button", { class: "btn ghost", type: "button", text: "Cancelar", onclick: () => abrirFeature(id) }),
+      h("button", { class: "btn danger", type: "button", text: "Sí, eliminar", onclick: () => {
+        borrarDoc("features", id); dlg.close(); toast("Feature eliminada"); } }));
+  });
+  appendSin(pie, borrar, ver, pedir, h("span", { class: "spacer" }),
+    h("button", { class: "btn ghost", value: "cancel", text: S.ro ? "Cerrar" : "Cancelar" }),
+    S.ro ? null : h("button", { class: "btn", value: "ok", id: "f-guardar", text: nueva ? "Crear feature" : "Guardar" }));
+  form.replaceChildren(
+    h("div", { class: "dlg-head" }, nueva ? null : h("span", { class: "code", style: "padding-top:10px", text: f.id }), nombre,
+      h("button", { class: "x", value: "cancel", "aria-label": "Cerrar", text: "×" })),
+    h("div", { class: "dlg-body" },
+      reunionInfo,
+      h("div", { class: "grid2" }, campo("Estado", sEst), h("div", { class: "field" }, h("span", { text: "Color" }), sw)),
+      campo("Objetivo", objetivo),
+      h("div", { class: "field" }, h("span", { text: "Tickets (" + ts.length + ")" }), filas),
+      campo("Plan del equipo", plan),
+      campo("Acta de la reunión", acta)),
+    pie);
+  form.onsubmit = (e) => { if (e.submitter && e.submitter.value === "ok" && !S.ro) guardar({}); };
+  dlg.showModal();
+  if (nueva) nombre.focus();
+}
+
+/* ---------- Vistas y filtros ---------- */
+function cambiarVista() {
+  S.vista = location.hash === "#features" ? "features" : "tablero";
+  render();
+}
+window.addEventListener("hashchange", cambiarVista);
+$("#f-feature").addEventListener("change", (e) => { S.filtro.feature = e.target.value; render(); });
+$("#f-agente").addEventListener("change", (e) => { S.filtro.agente = e.target.value; render(); });
+let tq; $("#f-texto").addEventListener("input", (e) => { clearTimeout(tq); tq = setTimeout(() => { S.filtro.texto = e.target.value; render(); }, 120); });
+$("#nueva-feature").addEventListener("click", () => abrirFeature(null));
+
+function aviso(msg) { const n = $("#notice"); n.textContent = msg || ""; n.hidden = !msg; }
+
+/* ---------- Arranque y sincronización ---------- */
+async function cargar(forzar) {
+  try {
+    if (!forzar && S.loaded) {
+      const { firma } = await api("GET", "/api/firma");
+      if (!S.online) { S.online = true; S.ro = false; aviso(""); render(); }
+      if (firma === S.firma) return;
+    }
+    const d = await api("GET", "/api/datos");
+    S.firma = d.firma;
+    S.features = new Map(d.features.map((f) => [f.id, { ...f, _base: f.actualizado }]));
+    S.tickets = new Map(d.tickets.map((t) => [t.id, { ...t, _base: t.actualizado }]));
+    if (d.proyecto) {
+      $("#subtitulo").textContent = d.proyecto + " · features → reunión del equipo → tickets → desarrollo";
+      document.title = "Tablero · " + d.proyecto;
+    }
+    S.loaded = true; S.online = true; S.ro = false; aviso("");
+    render();
+  } catch (e) {
+    if (S.online || !S.loaded) {
+      S.online = false; S.ro = true; render();
+      aviso("El servidor del tablero está parado. Se arranca solo al abrir Claude Code en el proyecto, o con: python herramientas/tablero/servidor.py servir");
+    }
+  }
+}
+cambiarVista();
+cargar(true);
+setInterval(() => { if (!document.hidden && !S.drag) cargar(false); }, 2500);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cargar(false); });
+})();
+</script>
+</body>
+</html>

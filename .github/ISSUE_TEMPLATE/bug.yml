@@ -1,0 +1,44 @@
+name: Bug
+description: Informar de un fallo del juego
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: gravedad
+    attributes:
+      label: Gravedad
+      options:
+        - S1 - Crash / bloqueo de progreso / pérdida de partida
+        - S2 - Mecánica rota con rodeo
+        - S3 - Visual, audio o texto incorrecto
+        - S4 - Cosmético
+    validations:
+      required: true
+  - type: input
+    id: nivel
+    attributes:
+      label: Nivel / zona
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducir
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué debería pasar
+  - type: textarea
+    id: obtenido
+    attributes:
+      label: Qué pasa
+  - type: dropdown
+    id: frecuencia
+    attributes:
+      label: Frecuencia
+      options: ["Siempre", "A veces", "Una vez"]
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / capturas
+      render: shell
